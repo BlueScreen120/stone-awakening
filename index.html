@@ -408,7 +408,7 @@
             <a class="btn btn-primary" href="https://github.com/BlueScreen120/stone-awakening/releases/latest/download/StoneAwakeningLauncher-Setup-1.4.0.exe" download data-download-name="Установщик лаунчера Stone Awakening 1.4.0 (EXE)">
               <svg class="icon"><use href="#i-download"></use></svg>Скачать установщик<span class="btn-note">EXE · 186 МБ</span>
             </a>
-            <a class="btn btn-secondary" href="downloads/Launcher.jar" download data-download-name="Launcher.jar 1.3.1">
+            <a class="btn btn-secondary" href="downloads/Launcher.jar" download data-download-name="Launcher.jar 1.4.0">
               <svg class="icon"><use href="#i-download"></use></svg>Только Launcher.jar<span class="btn-note">JAR · 11,0 МБ</span>
             </a>
             <a class="btn btn-secondary" href="downloads/StoneAwakeningLauncher.zip" download data-download-name="Архив лаунчера с инструкцией (ZIP)">
@@ -418,7 +418,7 @@
 
           <p class="launcher-note">
             <svg class="icon"><use href="#i-info"></use></svg>
-            <span>Лёгкий установщик (186 МБ) ставит только лаунчер, встроенный сервер обновлений и Java 21 — без файлов игры. Minecraft 1.21.1 с модами (около 937 МБ) лаунчер докачает сам при первом нажатии «Играть»; если игра уже установлена, файлы из <code>%APPDATA%\Stone Awakening</code> используются повторно. Установщик создаст ярлык <strong>«Stone Awakening»</strong> на рабочем столе и в меню «Пуск». Права администратора не нужны — всё ставится в папку пользователя.</span>
+            <span>Лёгкий установщик (186 МБ) ставит только лаунчер, встроенный сервер обновлений и Java 21 в <code>%APPDATA%\.awakening</code> — без файлов игры. Minecraft 1.21.1 с модами (около 937 МБ) лаунчер докачает сам при первом нажатии «Играть» в <code>%APPDATA%\.awakening\versions\Stone Awakening</code>, а ресурсы — в <code>%APPDATA%\.awakening\assets</code>. Если у вас установлена версия 1.3.1, её файлы игры, ресурсы и настройки автоматически перенесутся в <code>%APPDATA%\.awakening</code>, а старые папки будут удалены. Установщик создаст ярлык <strong>«Stone Awakening»</strong> на рабочем столе и в меню «Пуск». Права администратора не нужны — всё ставится в папку пользователя.</span>
           </p>
         </div>
 
@@ -563,7 +563,7 @@
                 <span>Как установить лаунчер и нужно ли ставить моды вручную?</span>
                 <span class="faq-marker" aria-hidden="true"><svg class="icon"><use href="#i-chevron"></use></svg></span>
               </summary>
-              <p class="faq-answer">Скачайте <strong>установщик Stone Awakening</strong> (186 МБ) в разделе «Лаунчер» или в шаге 1 выше и запустите его — лаунчер, встроенный сервер обновлений и Java 21 установятся автоматически, а на рабочем столе появится ярлык «Stone Awakening». При первом нажатии «Играть» лаунчер сам скачает Minecraft 1.21.1 с модами (около 937 МБ). 10 модов оптимизации подключаются автоматически. Для ручной установки скачайте <strong>stone-awakening-mods.zip</strong> и распакуйте архив в папку <code>mods</code>.</p>
+              <p class="faq-answer">Скачайте <strong>установщик Stone Awakening</strong> (186 МБ) в разделе «Лаунчер» или в шаге 1 выше и запустите его — лаунчер, встроенный сервер обновлений и Java 21 установятся в папку <code>%APPDATA%\.awakening</code>, а на рабочем столе появится ярлык «Stone Awakening». При первом нажатии «Играть» лаунчер сам скачает Minecraft 1.21.1 с модами (около 937 МБ). 10 модов оптимизации подключаются автоматически. Для ручной установки скачайте <strong>stone-awakening-mods.zip</strong> и распакуйте архив в папку <code>mods</code>.</p>
             </details>
 
             <details class="faq-item">
@@ -571,7 +571,7 @@
                 <span>Сколько весит установка и куда скачивается игра?</span>
                 <span class="faq-marker" aria-hidden="true"><svg class="icon"><use href="#i-chevron"></use></svg></span>
               </summary>
-              <p class="faq-answer">Установщик занимает около <strong>186 МБ</strong> — в нём только лаунчер, сервер обновлений и Java 21. Файлы игры (около <strong>937 МБ</strong>) скачиваются при первом нажатии «Играть» в папку <code>%APPDATA%\Stone Awakening\updates</code>. Если вы уже играли в версии 1.3.1, лаунчер использует эти файлы повторно и не скачивает их заново.</p>
+              <p class="faq-answer">Установщик занимает около <strong>186 МБ</strong> — в нём только лаунчер, сервер обновлений и Java 21; сам лаунчер устанавливается в <code>%APPDATA%\.awakening</code>. Файлы игры (около <strong>937 МБ</strong>) скачиваются при первом нажатии «Играть» в папку <code>%APPDATA%\.awakening\versions\Stone Awakening</code> — это стандартная папка версии Minecraft, поэтому миры, моды и настройки лежат в привычных местах. Ресурсы сохраняются в <code>%APPDATA%\.awakening\assets</code>. Если вы уже играли в версии 1.3.1, при установке файлы игры, ресурсы и настройки автоматически переносятся в <code>%APPDATA%\.awakening</code>, а старые папки удаляются; возможно, войти в аккаунт придётся заново.</p>
             </details>
 
             <details class="faq-item">
