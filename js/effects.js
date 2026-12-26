@@ -23,6 +23,7 @@
     ".icon-btn",
     ".nav-toggle",
     ".footer-discord",
+    ".footer-telegram",
     ".primary-nav a",
     ".footer-nav a",
     ".link-btn",
@@ -43,7 +44,8 @@
     ".account-tab",
     ".icon-btn",
     ".nav-toggle",
-    ".footer-discord"
+    ".footer-discord",
+    ".footer-telegram"
   ].join(",");
 
   function clamp(value, min, max) {

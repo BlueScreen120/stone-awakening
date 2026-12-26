@@ -697,6 +697,34 @@ button:focus-visible {
   transform: translateX(3px);
 }
 
+.btn-telegram {
+  color: #e6f7ff;
+  border-color: rgba(72, 184, 235, 0.55);
+  background: linear-gradient(180deg, rgba(42, 171, 238, 0.5) 0%, rgba(29, 128, 190, 0.56) 55%, rgba(16, 73, 118, 0.74) 100%);
+  box-shadow:
+    0 10px 26px -14px rgba(42, 171, 238, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.btn-telegram:hover {
+  color: #ffffff;
+  border-color: #a8e2ff;
+  background: linear-gradient(180deg, rgba(66, 188, 248, 0.62) 0%, rgba(38, 141, 206, 0.65) 55%, rgba(21, 88, 140, 0.8) 100%);
+  transform: translateY(-2px);
+  box-shadow:
+    0 16px 32px -14px rgba(42, 171, 238, 0.68),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.btn-telegram:active {
+  transform: translateY(0);
+}
+
+.btn-telegram .icon {
+  width: 18px;
+  height: 18px;
+}
+
 .hero-stats {
   display: flex;
   flex-wrap: wrap;
@@ -1854,6 +1882,17 @@ button:focus-visible {
 
 .modal-body strong {
   color: var(--cream);
+}
+
+.modal-body a {
+  color: var(--gold-soft);
+  font-weight: 700;
+  text-underline-offset: 3px;
+  transition: color 0.2s;
+}
+
+.modal-body a:hover {
+  color: var(--gold-pale);
 }
 
 @keyframes modalIn {
@@ -3310,6 +3349,40 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
+.footer-telegram {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid rgba(72, 184, 235, 0.42);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(42, 171, 238, 0.24), rgba(19, 94, 143, 0.28));
+  color: #d6f2ff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s, transform 0.2s;
+}
+
+.footer-telegram .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.footer-telegram:hover {
+  color: #ffffff;
+  border-color: #a8e2ff;
+  background: linear-gradient(180deg, rgba(66, 188, 248, 0.4), rgba(25, 108, 163, 0.44));
+  transform: translateY(-1px);
+}
+
+.footer-telegram:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
 .noscript {
   position: fixed;
   left: 0;
@@ -4013,6 +4086,7 @@ button:focus-visible {
 .icon-btn,
 .nav-toggle,
 .footer-discord,
+.footer-telegram,
 .mod-download {
   position: relative;
   overflow: hidden;
@@ -4144,7 +4218,7 @@ button:focus-visible {
   transform: scale(0.94);
 }
 
-/* ---------- Небольшие кнопки: аккаунт, сердечки, сохранение, Discord ---------- */
+/* ---------- Небольшие кнопки: аккаунт, сердечки, сохранение, Discord, Telegram ---------- */
 
 .account-btn,
 .account-tab,
@@ -4152,6 +4226,7 @@ button:focus-visible {
 .mod-fav,
 .icon-btn,
 .footer-discord,
+.footer-telegram,
 .mod-download {
   transition:
     transform 0.45s cubic-bezier(0.22, 1.45, 0.36, 1),
@@ -4166,6 +4241,7 @@ button:focus-visible {
 .mod-fav.is-fx-hover,
 .icon-btn.is-fx-hover,
 .footer-discord.is-fx-hover,
+.footer-telegram.is-fx-hover,
 .mod-download.is-fx-hover {
   transition:
     transform 0.16s ease-out,
@@ -4186,6 +4262,8 @@ button:focus-visible {
 .icon-btn.is-fx-hover,
 .footer-discord:hover,
 .footer-discord.is-fx-hover,
+.footer-telegram:hover,
+.footer-telegram.is-fx-hover,
 .mod-download:hover,
 .mod-download.is-fx-hover {
   transform:
@@ -4201,6 +4279,7 @@ button:focus-visible {
 .mod-fav:active,
 .icon-btn:active,
 .footer-discord:active,
+.footer-telegram:active,
 .mod-download:active {
   transform: scale(0.94);
 }
@@ -4954,6 +5033,7 @@ button:focus-visible {
   .mod-fav:hover,
   .icon-btn:hover,
   .footer-discord:hover,
+  .footer-telegram:hover,
   .mod-download:hover,
   .primary-nav a:hover,
   .footer-nav a:hover,
