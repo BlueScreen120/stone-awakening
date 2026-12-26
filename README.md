@@ -3,13 +3,14 @@
 Сайт стимпанк-лаунчера и сборки Minecraft **Stone Awakening** (NeoForge 1.21.1).
 
 - Публичный адрес: https://bluescreen120.github.io/stone-awakening/
-- Лаунчер, моды, новости, раздел «Как играть» и личный кабинет.
+- Лаунчер, новости, раздел «Как играть», загрузка актуальных модов с GitHub и личный кабинет.
 
 ## Структура
 
 - `index.html` — единственная страница сайта;
 - `css/`, `js/`, `assets/` — стили, скрипты, шрифты и изображения;
-- `downloads/` — файлы для скачивания (моды, архивы, `Launcher.jar`);
+  `js/mods.js` — загрузка модов с GitHub и сборка ZIP в браузере;
+- `downloads/` — файлы для скачивания (архивы лаунчера, `Launcher.jar`; моды здесь больше не хранятся);
 - `robots.txt`, `sitemap.xml` — для поисковых систем.
 
 Установщик лаунчера (`StoneAwakeningLauncher-Setup-1.5.0.exe`, ~186 МБ) размещён
@@ -24,20 +25,34 @@
 ## Обновление модов
 
 Официальные моды и список `mods.txt` лежат в отдельном репозитории GitHub Pages
-`BlueScreen120/stone-awakening-game` (локальная папка `Game-hosting`). Чтобы выпустить
+`BlueScreen120/stone-awakening-game` (локальная папка `03_GitHub_Pages\Game-hosting`). Чтобы выпустить
 обновление модов после 1.5.0, пересобирать лаунчер не нужно:
 
-1. Замените или добавьте `.jar` в `Launcher\LaunchServer\updates\Minecraft\mods`.
+1. Замените или добавьте `.jar` в `01_Launcher\LaunchServer\updates\Minecraft\mods`.
 2. Выполните из корня проекта:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Site\build-game-hosting.ps1 -Push
+powershell -NoProfile -ExecutionPolicy Bypass -File .\02_Site\build-game-hosting.ps1 -Push
 ```
 
-Скрипт синхронизирует `Minecraft` в `Game-hosting`, пересчитает SHA-256 и размеры
+Скрипт синхронизирует `Minecraft` в `03_GitHub_Pages\Game-hosting`, пересчитает SHA-256 и размеры
 `mods.txt` и запушит изменения в `main`. Лаунчер скачает новые и изменённые моды при
 следующем нажатии «Играть»; удалённые из официального списка файлы он уберёт только
 из числа тех, что устанавливал сам.
+
+## Загрузка модов на сайте
+
+Кнопка **«Скачать моды»** на главной странице собирает архив прямо в браузере:
+`js/mods.js` читает живой список `https://bluescreen120.github.io/stone-awakening-game/mods.txt`
+(тот же, что использует лаунчер), скачивает каждый `.jar` из `Minecraft/mods/`, проверяет
+размер и SHA-256 и только после успешной проверки всех файлов отдаёт
+`stone-awakening-mods.zip` (файлы лежат в корне архива). Если список или какой-либо мод
+недоступен либо не прошёл проверку, архив не скачивается и показывается ошибка.
+Счётчики «N модов» на странице также обновляются по `mods.txt` при загрузке.
+
+После публикации новых модов через `Опубликовать-моды.bat` / `build-game-hosting.ps1 -Push`
+сайт сразу предлагает новые версии — пересобирать сайт и хранить копии модов в `02_Site\downloads`
+не нужно.
 
 ## Аккаунты (API)
 
@@ -50,7 +65,9 @@ GitHub Pages она не входит.
   и пароль на `POST /api/login`, пароль не сохраняется локально.
 - Пароли хранятся только в виде PBKDF2-SHA256-хешей (100 000 итераций, случайная соль).
 - В D1 хранятся пользователи, хеши паролей, сессии (только SHA-256-хеши токенов)
-  и данные профиля: избранное, сохранённые статьи, история загрузок.
+  и данные профиля: история загрузок. Поля избранного (`favorites`) и сохранённых
+  статей (`savedNews`) сохранены в API для совместимости со старыми профилями,
+  но сайт их больше не показывает и не изменяет.
 - Доступ к API разрешён только с `https://bluescreen120.github.io`
   и `http://127.0.0.1:8090` (для разработки) — список задаётся в `ALLOWED_ORIGINS`
   в `cloudflare/wrangler.jsonc`.
@@ -69,10 +86,10 @@ npx wrangler deploy
 Сайт статический: GitHub Pages раздаёт его напрямую из ветки `main`.
 После сборки нового установщика прикрепите его к релизу в разделе **Releases**
 (отметка Latest), обновите версию и ссылку в `index.html` и `README.md`, затем
-пересоберите `Site-hosting`:
+пересоберите `03_GitHub_Pages\Site-hosting`:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Site\build-hosting.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\02_Site\build-hosting.ps1
 ```
 
 Текущий релиз — `v1.5.0`; установщик — `StoneAwakeningLauncher-Setup-1.5.0.exe`.

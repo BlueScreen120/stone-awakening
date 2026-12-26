@@ -4992,3 +4992,52 @@ button:focus-visible {
     animation: none !important;
   }
 }
+
+/* ============================================================
+   Загрузка модов с GitHub: статус и индикатор в кнопке
+   ============================================================ */
+
+.mods-download-status {
+  max-width: 580px;
+  margin: 14px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.mods-download-status.is-success {
+  color: var(--gold-pale);
+}
+
+.mods-download-status.is-error {
+  color: #ffb4a3;
+}
+
+.btn-spinner {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: btnSpin 0.75s linear infinite;
+}
+
+@keyframes btnSpin {
+  to { transform: rotate(360deg); }
+}
+
+.btn.is-loading,
+.btn[disabled] {
+  cursor: progress;
+}
+
+.btn.is-loading {
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-spinner {
+    animation-duration: 2.4s;
+  }
+}

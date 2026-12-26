@@ -4,108 +4,6 @@
 (function () {
   "use strict";
 
-  /* ---------- Данные: моды ---------- */
-  const CATEGORY_META = {
-    render: { label: "Рендер", icon: "i-sun" },
-    logic: { label: "Логика", icon: "i-bolt" },
-    memory: { label: "Память", icon: "i-cpu" },
-    world: { label: "Мир", icon: "i-globe" },
-    client: { label: "Клиент", icon: "i-monitor" }
-  };
-
-  const MODS = [
-    {
-      name: "Sodium",
-      version: "0.8.15",
-      fullVersion: "0.8.15+mc1.21.1",
-      category: "render",
-      desc: "Полностью переписывает рендер Minecraft: выше и стабильнее FPS, быстрее загрузка чанков и меньше микролагов.",
-      file: "downloads/mods/sodium-neoforge-0.8.15+mc1.21.1.jar",
-      size: "1,24 МБ"
-    },
-    {
-      name: "Reese's Sodium Options",
-      version: "2.2.9",
-      fullVersion: "2.2.9+mc1.21.1",
-      category: "render",
-      desc: "Удобное меню настроек Sodium: все параметры графики собраны на одном экране и применяются на лету.",
-      file: "downloads/mods/reeses-sodium-options-neoforge-2.2.9+mc1.21.1.jar",
-      size: "0,25 МБ"
-    },
-    {
-      name: "Sodium Extra",
-      version: "0.9.7",
-      fullVersion: "0.9.7+mc1.21.1",
-      category: "render",
-      desc: "Дополнительные опции графики поверх Sodium: частицы, анимации, туман, облака и другие тонкие настройки.",
-      file: "downloads/mods/sodium-extra-neoforge-0.9.7+mc1.21.1.jar",
-      size: "0,46 МБ"
-    },
-    {
-      name: "Lithium",
-      version: "0.15.4",
-      fullVersion: "0.15.4+mc1.21.1",
-      category: "logic",
-      desc: "Оптимизирует тики мира, физику, ИИ мобов и другие вычисления, не меняя поведение игры.",
-      file: "downloads/mods/lithium-neoforge-0.15.4+mc1.21.1.jar",
-      size: "0,74 МБ"
-    },
-    {
-      name: "FerriteCore",
-      version: "7.0.3",
-      fullVersion: "7.0.3-neoforge",
-      category: "memory",
-      desc: "Снижает потребление оперативной памяти за счёт более компактного хранения моделей и игровых данных.",
-      file: "downloads/mods/ferritecore-7.0.3-neoforge.jar",
-      size: "0,12 МБ"
-    },
-    {
-      name: "ModernFix",
-      version: "5.29.1",
-      fullVersion: "5.29.1+mc1.21.1",
-      category: "memory",
-      desc: "Ускоряет запуск игры, уменьшает расход памяти и оптимизирует загрузку мира и датапаков.",
-      file: "downloads/mods/modernfix-neoforge-5.29.1+mc1.21.1.jar",
-      size: "0,60 МБ"
-    },
-    {
-      name: "ImmediatelyFast",
-      version: "1.6.15",
-      fullVersion: "1.6.15+1.21.1",
-      category: "render",
-      desc: "Ускоряет отрисовку интерфейса, HUD, текста и предметов в руке, разгружая процессор и видеокарту.",
-      file: "downloads/mods/ImmediatelyFast-NeoForge-1.6.15+1.21.1.jar",
-      size: "0,35 МБ"
-    },
-    {
-      name: "EntityCulling",
-      version: "1.12.3",
-      fullVersion: "1.12.3 (NeoForge 1.21.1)",
-      category: "render",
-      desc: "Не тратит ресурсы на сущности, которые не видны игроку: за стенами, под землёй или вне зоны обзора.",
-      file: "downloads/mods/entityculling-neoforge-1.12.3-mc1.21.1.jar",
-      size: "1,46 МБ"
-    },
-    {
-      name: "Noisium",
-      version: "2.3.0",
-      fullVersion: "2.3.0+mc1.21-1.21.1",
-      category: "world",
-      desc: "Ускоряет генерацию рельефа и биомов: новые чанки создаются быстрее, а исследование мира — плавнее.",
-      file: "downloads/mods/noisium-neoforge-2.3.0+mc1.21-1.21.1.jar",
-      size: "0,06 МБ"
-    },
-    {
-      name: "Dynamic FPS",
-      version: "3.11.4",
-      fullVersion: "3.11.4 (NeoForge 1.21.x)",
-      category: "client",
-      desc: "Автоматически снижает FPS, когда окно Minecraft свёрнуто или не в фокусе, экономя ресурсы компьютера.",
-      file: "downloads/mods/dynamic-fps-3.11.4+minecraft-1.21.0-neoforge.jar",
-      size: "0,21 МБ"
-    }
-  ];
-
   /* ---------- Данные: новости ---------- */
   const NEWS = [
     {
@@ -146,7 +44,7 @@
       body: [
         "Мы добавили в Stone Awakening десять базовых модов на оптимизацию для NeoForge 1.21.1. Они подобраны так, чтобы ускорить игру и снизить нагрузку на компьютер, не меняя привычный геймплей.",
         "Sodium, Sodium Extra и Reese's Sodium Options отвечают за рендер и удобные настройки графики, ImmediatelyFast и EntityCulling разгружают отрисовку, Lithium оптимизирует логику мира, FerriteCore и ModernFix снижают расход памяти и ускоряют загрузку, Noisium ускоряет генерацию мира, а Dynamic FPS экономит ресурсы, когда окно игры свёрнуто.",
-        "Устанавливать моды вручную не нужно: лаунчер сам скачает и подключит их при запуске. Полный список с версиями и описаниями — в разделе «Моды» на этой странице."
+        "Устанавливать моды вручную не нужно: лаунчер сам скачает и подключит их при запуске. А свежий архив всех модов можно скачать кнопкой «Скачать моды» на главной — она берёт с GitHub тот же список, что и лаунчер."
       ]
     },
     {
@@ -199,130 +97,6 @@
       .replace(/"/g, "&quot;");
   }
 
-  function normalize(value) {
-    return String(value).toLowerCase().replace(/ё/g, "е");
-  }
-
-  function isFavMod(name) {
-    return !!(window.SA_ACCOUNT && window.SA_ACCOUNT.isFavorite && window.SA_ACCOUNT.isFavorite(name));
-  }
-
-  function isSavedNews(id) {
-    return !!(window.SA_ACCOUNT && window.SA_ACCOUNT.isNewsSaved && window.SA_ACCOUNT.isNewsSaved(id));
-  }
-
-  /* ---------- Моды: отрисовка и фильтры ---------- */
-  const modsGrid = document.getElementById("modsGrid");
-  const modsEmpty = document.getElementById("modsEmpty");
-  const modsShown = document.getElementById("modsShown");
-  const modSearch = document.getElementById("modSearch");
-  const modFilters = document.getElementById("modFilters");
-  const modsEmptyReset = document.getElementById("modsEmptyReset");
-
-  const modState = { category: "all", query: "" };
-
-  function modCard(mod) {
-    const meta = CATEGORY_META[mod.category];
-    const fav = isFavMod(mod.name);
-    const favLabel = fav ? "Убрать из избранного: " : "Добавить в избранное: ";
-    return (
-      '<article class="mod-card" data-category="' + esc(mod.category) + '">' +
-        '<div class="mod-top">' +
-          '<div class="mod-icon" aria-hidden="true"><svg><use href="#' + meta.icon + '"></use></svg></div>' +
-          '<span class="mod-category">' + esc(meta.label) + "</span>" +
-          '<span class="mod-version" title="' + esc("NeoForge 1.21.1 · " + mod.fullVersion) + '">' + esc(mod.version) + "</span>" +
-          '<button class="mod-fav" type="button" data-fav-mod="' + esc(mod.name) + '" aria-pressed="' + (fav ? "true" : "false") + '" title="' + (fav ? "Убрать из избранного" : "В избранное") + '" aria-label="' + esc(favLabel + mod.name) + '">' +
-            '<svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg>' +
-          "</button>" +
-        "</div>" +
-        '<h3 class="mod-name">' + esc(mod.name) + "</h3>" +
-        '<p class="mod-desc">' + esc(mod.desc) + "</p>" +
-        '<div class="mod-foot">' +
-          '<span class="mod-size">' + esc(mod.size) + "</span>" +
-          '<a class="mod-download" href="' + esc(mod.file) + '" download data-download-name="' + esc("Мод " + mod.name) + '" aria-label="' + esc("Скачать " + mod.name + " (.jar)") + '">' +
-            '<svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>Скачать .jar' +
-          "</a>" +
-        "</div>" +
-      "</article>"
-    );
-  }
-
-  function applyModFilters() {
-    const query = normalize(modState.query.trim());
-    const filtered = MODS.filter(function (mod) {
-      const inCategory = modState.category === "all" || mod.category === modState.category;
-      if (!inCategory) return false;
-      if (!query) return true;
-      const haystack = normalize(
-        [mod.name, mod.desc, mod.version, mod.fullVersion, CATEGORY_META[mod.category].label].join(" ")
-      );
-      return haystack.indexOf(query) !== -1;
-    });
-
-    modsGrid.innerHTML = filtered.map(modCard).join("");
-    modsGrid.hidden = filtered.length === 0;
-    modsEmpty.hidden = filtered.length !== 0;
-    modsShown.textContent = "Модов: " + filtered.length + " из " + MODS.length;
-
-    if (modFilters) {
-      modFilters.querySelectorAll(".chip").forEach(function (chip) {
-        const active = chip.getAttribute("data-filter") === modState.category;
-        chip.classList.toggle("is-active", active);
-        chip.setAttribute("aria-pressed", active ? "true" : "false");
-      });
-    }
-  }
-
-  function resetModFilters() {
-    modState.category = "all";
-    modState.query = "";
-    if (modSearch) modSearch.value = "";
-    applyModFilters();
-  }
-
-  function initMods() {
-    if (!modsGrid) return;
-
-    // Актуальные счётчики категорий
-    document.querySelectorAll("[data-count]").forEach(function (el) {
-      const key = el.getAttribute("data-count");
-      if (key === "all") {
-        el.textContent = String(MODS.length);
-      } else {
-        el.textContent = String(MODS.filter(function (m) { return m.category === key; }).length);
-      }
-    });
-
-    if (modFilters) {
-      modFilters.addEventListener("click", function (event) {
-        const chip = event.target.closest(".chip");
-        if (!chip) return;
-        modState.category = chip.getAttribute("data-filter") || "all";
-        applyModFilters();
-      });
-    }
-
-    if (modSearch) {
-      modSearch.addEventListener("input", function () {
-        modState.query = modSearch.value;
-        applyModFilters();
-      });
-      modSearch.addEventListener("keydown", function (event) {
-        if (event.key === "Escape" && modSearch.value) {
-          modSearch.value = "";
-          modState.query = "";
-          applyModFilters();
-        }
-      });
-    }
-
-    if (modsEmptyReset) {
-      modsEmptyReset.addEventListener("click", resetModFilters);
-    }
-
-    applyModFilters();
-  }
-
   /* ---------- Новости: отрисовка и модальное окно ---------- */
   const newsFeatured = document.getElementById("newsFeatured");
   const newsSide = document.getElementById("newsSide");
@@ -339,11 +113,6 @@
     if (!newsFeatured || !newsSide || NEWS.length === 0) return;
     const featured = NEWS[0];
     const rest = NEWS.slice(1);
-    const savedMark = function (item) {
-      return isSavedNews(item.id)
-        ? '<span class="news-saved-inline"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"></use></svg>Сохранено</span>'
-        : "";
-    };
 
     newsFeatured.innerHTML =
       '<article class="news-featured">' +
@@ -355,7 +124,6 @@
             '<span class="news-date">' + esc(featured.date) + "</span>" +
             '<span class="news-sep" aria-hidden="true"></span>' +
             '<span class="news-cat">' + esc(featured.category) + "</span>" +
-            savedMark(featured) +
           "</div>" +
           '<h3 class="news-featured-title">' + esc(featured.title) + "</h3>" +
           '<p class="news-featured-excerpt">' + esc(featured.excerpt) + "</p>" +
@@ -375,7 +143,6 @@
               '<span class="news-date">' + esc(item.date) + "</span>" +
               '<span class="news-sep" aria-hidden="true"></span>' +
               '<span class="news-cat">' + esc(item.category) + "</span>" +
-              savedMark(item) +
             "</div>" +
             '<h3 class="news-item-title">' + esc(item.title) + "</h3>" +
           "</div>" +
@@ -401,10 +168,6 @@
       p.textContent = paragraph;
       modalBody.appendChild(p);
     });
-
-    if (window.SA_ACCOUNT && window.SA_ACCOUNT.syncNewsModal) {
-      window.SA_ACCOUNT.syncNewsModal(item.id);
-    }
 
     newsModal.hidden = false;
     document.body.classList.add("modal-open");
@@ -628,7 +391,7 @@
   const navToggle = document.getElementById("navToggle");
   const primaryNav = document.getElementById("primaryNav");
   const navLinks = Array.prototype.slice.call(document.querySelectorAll("[data-nav]"));
-  const sections = ["mods", "launcher", "news", "howto"]
+  const sections = ["launcher", "news", "howto"]
     .map(function (id) { return document.getElementById(id); })
     .filter(Boolean);
 
@@ -741,11 +504,8 @@
 
   /* ---------- Публичный интерфейс для модуля аккаунтов ---------- */
   window.SA = {
-    MODS: MODS,
     NEWS: NEWS,
-    CATEGORY_META: CATEGORY_META,
     esc: esc,
-    refreshMods: applyModFilters,
     refreshNews: renderNews,
     openNews: openNews,
     closeNews: closeNews,
@@ -754,7 +514,6 @@
 
   /* ---------- Запуск ---------- */
   function init() {
-    initMods();
     initNews();
     initHeader();
     initParallax();

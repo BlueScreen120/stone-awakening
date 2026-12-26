@@ -18,26 +18,20 @@
   /* Элементы, для которых считаем позицию курсора внутри элемента */
   const TARGET_SEL = [
     ".btn",
-    ".chip",
     ".account-btn",
     ".account-tab",
-    ".news-save",
-    ".mod-fav",
     ".icon-btn",
     ".nav-toggle",
     ".footer-discord",
-    ".mod-download",
     ".primary-nav a",
     ".footer-nav a",
     ".link-btn",
-    ".mod-card",
     ".news-featured",
     ".news-item",
     ".feature",
     ".howto-step",
     ".howto-cta",
     ".meta-pill",
-    ".mods-cta",
     ".showcase-frame",
     ".float-badge",
     ".faq-item"
@@ -45,15 +39,11 @@
 
   const RIPPLE_SEL = [
     ".btn",
-    ".chip",
     ".account-btn",
     ".account-tab",
-    ".news-save",
-    ".mod-fav",
     ".icon-btn",
     ".nav-toggle",
-    ".footer-discord",
-    ".mod-download"
+    ".footer-discord"
   ].join(",");
 
   function clamp(value, min, max) {
@@ -286,8 +276,6 @@
 
     /* статичные блоки страницы */
     revealList(document.querySelectorAll(".section-head"), 90, 180);
-    revealList(document.querySelectorAll(".mods-toolbar, .mods-status"), 70, 140);
-    revealList(document.querySelectorAll(".mods-cta"), 0, 0);
     revealList(document.querySelectorAll(".launcher-meta, .launcher-actions, .launcher-note, .launcher-visual"), 80, 320);
     revealList(document.querySelectorAll(".launcher-copy .features .feature"), 70, 280);
     revealList(document.querySelectorAll(".howto-steps .howto-step"), 75, 300);
@@ -295,9 +283,8 @@
     revealList(document.querySelectorAll(".howto-faq .faq-item"), 55, 330);
     revealList(document.querySelectorAll(".site-footer .footer-inner"), 0, 0);
 
-    /* динамические списки: моды и новости перерисовываются из app.js */
+    /* динамические списки: новости перерисовываются из app.js */
     const dynamicContainers = [
-      { el: document.getElementById("modsGrid"), step: 55, max: 440 },
       { el: document.getElementById("newsSide"), step: 80, max: 240 }
     ];
 

@@ -24,10 +24,11 @@
   <meta property="og:image:alt" content="Stone Awakening — стимпанк-лаунчер и сборка Minecraft на NeoForge 1.21.1">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://bluescreen120.github.io/stone-awakening/assets/img/og-avatar.jpg">
-  <link rel="stylesheet" href="css/styles.css?v=4">
-  <script src="js/app.js?v=4" defer></script>
-  <script src="js/account.js?v=4" defer></script>
-  <script src="js/effects.js?v=2" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=5">
+  <script src="js/app.js?v=5" defer></script>
+  <script src="js/account.js?v=5" defer></script>
+  <script src="js/mods.js?v=1" defer></script>
+  <script src="js/effects.js?v=3" defer></script>
 </head>
 <body>
   <!-- SVG-спрайт с иконками -->
@@ -156,7 +157,7 @@
     </symbol>
   </svg>
 
-  <a class="skip-link" href="#mods">Перейти к содержанию</a>
+  <a class="skip-link" href="#launcher">Перейти к содержанию</a>
 
   <header class="site-header" id="siteHeader">
     <div class="container header-inner">
@@ -169,7 +170,6 @@
       </a>
 
       <nav class="primary-nav" id="primaryNav" aria-label="Разделы сайта">
-        <a href="#mods" data-nav="mods">Моды</a>
         <a href="#launcher" data-nav="launcher">Лаунчер</a>
         <a href="#news" data-nav="news">Новости</a>
         <a href="#howto" data-nav="howto">Как играть</a>
@@ -248,15 +248,16 @@
             <a class="btn btn-primary" href="https://github.com/BlueScreen120/stone-awakening/releases/latest/download/StoneAwakeningLauncher-Setup-1.5.0.exe" download data-download-name="Установщик лаунчера Stone Awakening 1.5.0 (EXE)">
               <svg class="icon"><use href="#i-download"></use></svg>Скачать установщик<span class="btn-note">EXE · 186 МБ</span>
             </a>
-            <a class="btn btn-secondary" href="#mods">
-              Моды сборки<svg class="icon"><use href="#i-arrow-down"></use></svg>
-            </a>
+            <button class="btn btn-secondary" type="button" id="downloadModsBtn" aria-describedby="modsDownloadStatus">
+              <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span class="btn-label">Скачать моды</span><span class="btn-note">ZIP · GitHub</span>
+            </button>
             <a class="btn btn-discord" href="https://discord.gg/3p5yQKhKe" target="_blank" rel="noopener noreferrer" title="Stone Awakening в Discord — откроется в новой вкладке">
               <svg class="icon icon--fill" aria-hidden="true"><use href="#i-discord"></use></svg>Discord<span class="sr-only"> (откроется в новой вкладке)</span>
             </a>
           </div>
+          <p class="mods-download-status" id="modsDownloadStatus" role="status" aria-live="polite" hidden></p>
           <dl class="hero-stats">
-            <div><dt>10</dt><dd>модов оптимизации</dd></div>
+            <div><dt data-mods-count>10</dt><dd>модов оптимизации</dd></div>
             <div><dt>1.21.1</dt><dd>NeoForge</dd></div>
             <div><dt>1.5.0</dt><dd>версия лаунчера</dd></div>
           </dl>
@@ -268,85 +269,10 @@
             <img src="assets/img/launcher.jpg" width="1280" height="720" alt="Главный экран лаунчера Stone Awakening с вкладкой «Играть»">
           </div>
           <div class="float-badge float-badge-top"><span class="status-dot"></span>NeoForge 1.21.1</div>
-          <div class="float-badge float-badge-bottom"><svg class="icon"><use href="#i-gear"></use></svg>10 модов · оптимизация</div>
+          <div class="float-badge float-badge-bottom"><svg class="icon"><use href="#i-gear"></use></svg><span data-mods-count>10</span> модов · оптимизация</div>
         </div>
       </div>
     </div>
-
-    <!-- МОДЫ -->
-    <section class="section mods-section" id="mods" data-parallax-scope aria-labelledby="modsTitle">
-      <div class="section-deco" aria-hidden="true">
-        <div class="parallax-layer" data-parallax="0.08" data-parallax-mouse="12">
-          <svg class="deco-gear deco-gear-mods-a"><use href="#deco-gear"></use></svg>
-        </div>
-        <div class="parallax-layer" data-parallax="-0.06" data-parallax-mouse="-10">
-          <svg class="deco-gear deco-gear-mods-b"><use href="#deco-gear"></use></svg>
-        </div>
-        <div class="parallax-layer" data-parallax="0.05" data-parallax-mouse="8">
-          <div class="section-embers">
-            <span class="ember" style="--x: 7%; --s: 2px; --d: -2s; --t: 15s; --drift: 22px; --rise: 54vh; --o: 0.5;"></span>
-            <span class="ember" style="--x: 19%; --s: 3px; --d: -8s; --t: 12s; --drift: -18px; --rise: 46vh; --o: 0.6;"></span>
-            <span class="ember" style="--x: 33%; --s: 2px; --d: -5s; --t: 17s; --drift: 16px; --rise: 58vh; --o: 0.4;"></span>
-            <span class="ember" style="--x: 48%; --s: 3px; --d: -11s; --t: 13s; --drift: -24px; --rise: 48vh; --o: 0.5;"></span>
-            <span class="ember" style="--x: 63%; --s: 2px; --d: -1s; --t: 16s; --drift: 20px; --rise: 56vh; --o: 0.45;"></span>
-            <span class="ember" style="--x: 78%; --s: 3px; --d: -7s; --t: 14s; --drift: -16px; --rise: 44vh; --o: 0.55;"></span>
-            <span class="ember" style="--x: 89%; --s: 2px; --d: -4s; --t: 18s; --drift: 18px; --rise: 52vh; --o: 0.4;"></span>
-            <span class="ember" style="--x: 96%; --s: 2px; --d: -9s; --t: 13.5s; --drift: -14px; --rise: 50vh; --o: 0.5;"></span>
-          </div>
-        </div>
-      </div>
-      <div class="container">
-        <div class="section-head section-head--split">
-          <div class="section-head-text">
-            <div class="eyebrow"><span class="eyebrow-line"></span>Состав сборки</div>
-            <h2 class="section-title" id="modsTitle">Моды</h2>
-            <p class="section-lead">10 базовых модов на оптимизацию для NeoForge 1.21.1. Лаунчер скачивает и подключает их автоматически — вручную ничего устанавливать не нужно.</p>
-          </div>
-          <a class="btn btn-primary btn-compact" href="downloads/stone-awakening-mods.zip" download data-download-name="Архив всех модов сборки (ZIP)">
-            <svg class="icon"><use href="#i-download"></use></svg>Скачать все<span class="btn-note">ZIP · 5,0 МБ</span>
-          </a>
-        </div>
-
-        <div class="mods-toolbar">
-          <label class="search-box" for="modSearch">
-            <svg class="icon"><use href="#i-search"></use></svg>
-            <input type="search" id="modSearch" placeholder="Поиск по названию или описанию" autocomplete="off" spellcheck="false">
-          </label>
-          <div class="filter-chips" id="modFilters" role="group" aria-label="Фильтр модов по категории">
-            <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">Все <span class="chip-count" data-count="all">10</span></button>
-            <button class="chip" type="button" data-filter="render" aria-pressed="false">Рендер <span class="chip-count" data-count="render">5</span></button>
-            <button class="chip" type="button" data-filter="logic" aria-pressed="false">Логика <span class="chip-count" data-count="logic">1</span></button>
-            <button class="chip" type="button" data-filter="memory" aria-pressed="false">Память <span class="chip-count" data-count="memory">2</span></button>
-            <button class="chip" type="button" data-filter="world" aria-pressed="false">Мир <span class="chip-count" data-count="world">1</span></button>
-            <button class="chip" type="button" data-filter="client" aria-pressed="false">Клиент <span class="chip-count" data-count="client">1</span></button>
-          </div>
-        </div>
-
-        <div class="mods-status"><span id="modsShown">Показано 10 из 10</span></div>
-
-        <div class="mods-grid" id="modsGrid" aria-live="polite"></div>
-
-        <div class="empty-state" id="modsEmpty" hidden>
-          <div class="empty-icon"><svg><use href="#i-search"></use></svg></div>
-          <h3>Ничего не найдено</h3>
-          <p>Попробуйте изменить запрос или выбрать другую категорию.</p>
-          <button class="btn btn-secondary" type="button" id="modsEmptyReset">Сбросить фильтры</button>
-        </div>
-
-        <div class="mods-cta">
-          <div class="mods-cta-text">
-            <div class="mods-cta-icon"><svg class="icon"><use href="#i-cube"></use></svg></div>
-            <div>
-              <h3>Установить всё сразу</h3>
-              <p>Архив со всеми 10 модами для папки <code>mods</code> · 5,0 МБ</p>
-            </div>
-          </div>
-          <a class="btn btn-primary" href="downloads/stone-awakening-mods.zip" download data-download-name="Архив всех модов сборки (ZIP)">
-            <svg class="icon"><use href="#i-download"></use></svg>Скачать архив модов
-          </a>
-        </div>
-      </div>
-    </section>
 
     <!-- ЛАУНЧЕР -->
     <section class="section launcher-section" id="launcher" data-parallax-scope aria-labelledby="launcherTitle">
@@ -386,7 +312,7 @@
               <div class="feature-icon"><svg><use href="#i-cube"></use></svg></div>
               <div>
                 <h3>NeoForge 1.21.1</h3>
-                <p>Профиль «Stone Awakening» с 10 модами оптимизации уже настроен.</p>
+                <p>Профиль «Stone Awakening» с <span data-mods-count>10</span> модами оптимизации уже настроен.</p>
               </div>
             </div>
             <div class="feature">
@@ -563,7 +489,7 @@
                 <span>Как установить лаунчер и нужно ли ставить моды вручную?</span>
                 <span class="faq-marker" aria-hidden="true"><svg class="icon"><use href="#i-chevron"></use></svg></span>
               </summary>
-              <p class="faq-answer">Скачайте <strong>установщик Stone Awakening</strong> (186 МБ) в разделе «Лаунчер» или в шаге 1 выше и запустите его — лаунчер, встроенный сервер обновлений и Java 21 установятся в папку <code>%APPDATA%\.awakening</code>, а на рабочем столе появится ярлык «Stone Awakening». При первом нажатии «Играть» лаунчер сам скачает Minecraft 1.21.1 с модами (около 937 МБ). 10 официальных модов оптимизации подключаются автоматически и обновляются с GitHub перед каждым запуском; моды, добавленные вами в папку <code>mods</code>, сохраняются. Для ручной установки скачайте <strong>stone-awakening-mods.zip</strong> и распакуйте архив в папку <code>mods</code>.</p>
+              <p class="faq-answer">Скачайте <strong>установщик Stone Awakening</strong> (186 МБ) в разделе «Лаунчер» или в шаге 1 выше и запустите его — лаунчер, встроенный сервер обновлений и Java 21 установятся в папку <code>%APPDATA%\.awakening</code>, а на рабочем столе появится ярлык «Stone Awakening». При первом нажатии «Играть» лаунчер сам скачает Minecraft 1.21.1 с модами (около 937 МБ). <span data-mods-count>10</span> официальных модов оптимизации подключаются автоматически и обновляются с GitHub перед каждым запуском; моды, добавленные вами в папку <code>mods</code>, сохраняются. Для ручной установки нажмите <strong>«Скачать моды»</strong> на главной — сайт соберёт ZIP из актуального списка с GitHub (того же, что использует лаунчер), и распакуйте архив в папку <code>mods</code>.</p>
             </details>
 
             <details class="faq-item">
@@ -595,7 +521,7 @@
                 <span>Зачем нужен аккаунт на сайте?</span>
                 <span class="faq-marker" aria-hidden="true"><svg class="icon"><use href="#i-chevron"></use></svg></span>
               </summary>
-              <p class="faq-answer">Аккаунт нужен, чтобы <strong>войти в лаунчер</strong>: никнейм и пароль проверяются на сервере аккаунтов Stone Awakening. Тот же аккаунт открывает личный кабинет на сайте — избранные моды, сохранённые статьи и историю загрузок. Пароль хранится только в виде криптографического хеша и не передаётся третьим лицам.</p>
+              <p class="faq-answer">Аккаунт нужен, чтобы <strong>войти в лаунчер</strong>: никнейм и пароль проверяются на сервере аккаунтов Stone Awakening. Тот же аккаунт открывает личный кабинет на сайте — там хранится история загрузок и настройки аккаунта. Пароль хранится только в виде криптографического хеша и не передаётся третьим лицам.</p>
             </details>
 
             <details class="faq-item">
@@ -630,7 +556,6 @@
       </div>
       <div class="footer-links">
         <nav class="footer-nav" aria-label="Навигация в подвале">
-          <a href="#mods">Моды</a>
           <a href="#launcher">Лаунчер</a>
           <a href="#news">Новости</a>
           <a href="#howto">Как играть</a>
@@ -653,9 +578,6 @@
       <div class="modal-content">
         <div class="news-meta modal-meta">
           <span id="modalDate" class="news-date"></span><span class="news-sep"></span><span id="modalCategory" class="news-cat"></span>
-          <button class="news-save" id="modalSaveNews" type="button" aria-pressed="false" title="Сохранить статью в аккаунте">
-            <svg class="icon" aria-hidden="true"><use href="#i-bookmark"></use></svg><span id="modalSaveNewsLabel">Сохранить</span>
-          </button>
         </div>
         <h2 id="modalTitle" class="modal-title"></h2>
         <div id="modalBody" class="modal-body"></div>
@@ -677,7 +599,7 @@
   <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="false"></div>
 
   <noscript>
-    <div class="noscript">Для отображения списка модов и новостей включите JavaScript в браузере.</div>
+    <div class="noscript">Для отображения новостей и загрузки модов включите JavaScript в браузере.</div>
   </noscript>
 </body>
 </html>

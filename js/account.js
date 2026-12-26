@@ -1,9 +1,9 @@
 /* ============================================================
    Stone Awakening — система аккаунтов
    Профиль хранится на сервере аккаунтов (Cloudflare Workers + D1):
-   вход, избранное, сохранённые статьи и история загрузок доступны
-   с любого устройства после входа. Пароль не хранится в открытом
-   виде: на сервере только соль и PBKDF2-хеш.
+   вход, история загрузок и настройки доступны с любого устройства
+   после входа. Пароль не хранится в открытом виде: на сервере
+   только соль и PBKDF2-хеш.
    ============================================================ */
 (function () {
   "use strict";
@@ -21,8 +21,6 @@
   const accountButtonAvatar = document.getElementById("accountButtonAvatar");
   const accountButtonLabel = document.getElementById("accountButtonLabel");
   const toastRegion = document.getElementById("toastRegion");
-  const newsSaveButton = document.getElementById("modalSaveNews");
-  const newsSaveLabel = document.getElementById("modalSaveNewsLabel");
 
   if (!accountModal || !accountDialog || !accountContent) return;
 
@@ -38,14 +36,6 @@
   function getInitial(username) {
     const chars = Array.from(String(username || "").trim());
     return (chars[0] || "?").toUpperCase();
-  }
-
-  function plural(n, one, few, many) {
-    const mod10 = n % 10;
-    const mod100 = n % 100;
-    if (mod10 === 1 && mod100 !== 11) return one;
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
-    return many;
   }
 
   function formatJoinDate(iso) {
@@ -134,6 +124,8 @@
     return {
       username: typeof raw.username === "string" ? raw.username : "",
       createdAt: typeof raw.createdAt === "string" ? raw.createdAt : "",
+      // Поля favorites и savedNews сохранены в модели для совместимости с API
+      // и старыми профилями: сайт их больше не показывает и не изменяет.
       favorites: Array.isArray(raw.favorites)
         ? raw.favorites.filter(function (x) { return typeof x === "string"; })
         : [],
@@ -208,32 +200,18 @@
     authEpoch += 1;
     accountUser = null;
     saveSession(null);
-    pendingAction = null;
     authTab = "login";
-    profileTab = "favorites";
+    profileTab = "downloads";
     renderHeaderAccount();
-    syncAll();
     if (accountOpen) renderAccount('[data-auth-tab="login"]', true);
     showToast("Сессия истекла. Войдите снова.", "info");
   }
 
   /* ---------- Состояние интерфейса ---------- */
   let authTab = "login";
-  let profileTab = "favorites";
-  let activeNewsId = null;
-  let pendingAction = null;
+  let profileTab = "downloads";
   let accountOpen = false;
   let lastFocused = null;
-
-  function isFavorite(name) {
-    const user = currentUser();
-    return !!(user && user.favorites.indexOf(name) !== -1);
-  }
-
-  function isNewsSaved(id) {
-    const user = currentUser();
-    return !!(user && id && user.savedNews.indexOf(id) !== -1);
-  }
 
   /* ---------- Шапка и синхронизация со страницей ---------- */
   function renderHeaderAccount() {
@@ -255,41 +233,6 @@
     }
   }
 
-  function syncFavButtons() {
-    document.querySelectorAll("[data-fav-mod]").forEach(function (btn) {
-      const name = btn.getAttribute("data-fav-mod") || "";
-      const fav = isFavorite(name);
-      btn.setAttribute("aria-pressed", fav ? "true" : "false");
-      btn.title = fav ? "Убрать из избранного" : "В избранное";
-      btn.setAttribute("aria-label", (fav ? "Убрать из избранного: " : "Добавить в избранное: ") + name);
-    });
-  }
-
-  function syncNewsModal(id) {
-    if (id) activeNewsId = id;
-    if (!newsSaveButton) return;
-    const saved = activeNewsId ? isNewsSaved(activeNewsId) : false;
-    const logged = !!currentUser();
-    newsSaveButton.setAttribute("aria-pressed", saved ? "true" : "false");
-    if (newsSaveLabel) newsSaveLabel.textContent = saved ? "Сохранено" : "Сохранить";
-    const title = saved
-      ? "Убрать статью из сохранённых"
-      : logged
-        ? "Сохранить статью в аккаунте"
-        : "Войдите, чтобы сохранить статью";
-    newsSaveButton.title = title;
-    newsSaveButton.setAttribute("aria-label", title);
-  }
-
-  function syncAll() {
-    if (window.SA) {
-      if (typeof window.SA.refreshMods === "function") window.SA.refreshMods();
-      if (typeof window.SA.refreshNews === "function") window.SA.refreshNews();
-    }
-    syncFavButtons();
-    syncNewsModal(activeNewsId);
-  }
-
   /* ---------- Разметка: гостевой экран ---------- */
   function storageWarningHtml() {
     if (storageOk) return "";
@@ -305,34 +248,9 @@
     return (
       '<div class="account-storage-note">' +
         '<svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>' +
-        "<p><strong>Аккаунт надёжно защищён.</strong> Пароль хранится только в виде криптографического хеша, а избранное, сохранённые статьи и история загрузок доступны после входа с любого устройства.</p>" +
+        "<p><strong>Аккаунт надёжно защищён.</strong> Пароль хранится только в виде криптографического хеша, а история загрузок и настройки доступны после входа с любого устройства.</p>" +
       "</div>"
     );
-  }
-
-  function pendingContextHtml() {
-    if (!pendingAction) return "";
-    if (pendingAction.type === "favorite") {
-      const mod = window.SA ? window.SA.MODS.find(function (m) { return m.name === pendingAction.name; }) : null;
-      if (!mod) return "";
-      return (
-        '<div class="account-context">' +
-          '<svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg>' +
-          "<p>Войдите или зарегистрируйтесь — мод «" + esc(mod.name) + "» сразу добавится в избранное.</p>" +
-        "</div>"
-      );
-    }
-    if (pendingAction.type === "news") {
-      const item = window.SA ? window.SA.NEWS.find(function (n) { return n.id === pendingAction.id; }) : null;
-      if (!item) return "";
-      return (
-        '<div class="account-context">' +
-          '<svg class="icon" aria-hidden="true"><use href="#i-bookmark"></use></svg>' +
-          "<p>Войдите или зарегистрируйтесь — статья «" + esc(item.title) + "» сразу сохранится в личном кабинете.</p>" +
-        "</div>"
-      );
-    }
-    return "";
   }
 
   function authTabButton(kind, label) {
@@ -400,12 +318,11 @@
           "<div>" +
             '<p class="account-kicker">Stone Awakening</p>' +
             '<h2 id="accountModalTitle" class="account-title">Личный кабинет</h2>' +
-            '<p class="account-sub">Войдите, чтобы собирать избранные моды, сохранять статьи и видеть историю загрузок.</p>' +
+            '<p class="account-sub">Войдите, чтобы видеть историю загрузок и управлять настройками аккаунта.</p>' +
           "</div>" +
         "</div>" +
       "</div>" +
       storageWarningHtml() +
-      pendingContextHtml() +
       '<div class="account-tabs" role="tablist" aria-label="Вход и регистрация">' +
         authTabButton("login", "Вход") +
         authTabButton("register", "Регистрация") +
@@ -427,69 +344,6 @@
     );
   }
 
-  function favItemHtml(mod) {
-    const meta = window.SA.CATEGORY_META[mod.category] || { label: mod.category };
-    return (
-      '<div class="fav-item">' +
-        '<div class="fav-item-main">' +
-          "<h4>" + esc(mod.name) + "</h4>" +
-          "<p>" + esc(meta.label) + " · " + esc(mod.version) + " · " + esc(mod.size) + "</p>" +
-        "</div>" +
-        '<div class="fav-item-actions">' +
-          '<a class="icon-btn" href="' + esc(mod.file) + '" download data-download-name="' + esc("Мод " + mod.name) + '" title="' + esc("Скачать " + mod.name) + '" aria-label="' + esc("Скачать " + mod.name + " (.jar)") + '">' +
-            '<svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>' +
-          "</a>" +
-          '<button class="icon-btn icon-btn--danger" type="button" data-profile-unfav="' + esc(mod.name) + '" title="Убрать из избранного" aria-label="' + esc("Убрать из избранного: " + mod.name) + '">' +
-            '<svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg>' +
-          "</button>" +
-        "</div>" +
-      "</div>"
-    );
-  }
-
-  function savedItemHtml(item) {
-    return (
-      '<div class="saved-item">' +
-        '<div class="saved-item-main">' +
-          '<span class="saved-item-meta">' + esc(item.date) + " · " + esc(item.category) + "</span>" +
-          "<h4>" + esc(item.title) + "</h4>" +
-        "</div>" +
-        '<div class="fav-item-actions">' +
-          '<button class="icon-btn" type="button" data-profile-read-news="' + esc(item.id) + '" title="Читать статью" aria-label="' + esc("Читать: " + item.title) + '">' +
-            '<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>' +
-          "</button>" +
-          '<button class="icon-btn icon-btn--danger" type="button" data-profile-unsave-news="' + esc(item.id) + '" title="Убрать из сохранённых" aria-label="' + esc("Убрать из сохранённых: " + item.title) + '">' +
-            '<svg class="icon" aria-hidden="true"><use href="#i-bookmark"></use></svg>' +
-          "</button>" +
-        "</div>" +
-      "</div>"
-    );
-  }
-
-  function favoritesPanelHtml(user) {
-    const favMods = user.favorites
-      .map(function (name) { return window.SA.MODS.find(function (m) { return m.name === name; }); })
-      .filter(Boolean);
-    const savedItems = user.savedNews
-      .map(function (id) { return window.SA.NEWS.find(function (n) { return n.id === id; }); })
-      .filter(Boolean);
-
-    return (
-      '<div class="profile-block">' +
-        '<div class="profile-block-head"><h3><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg>Любимые моды</h3><span>' + favMods.length + " из " + window.SA.MODS.length + "</span></div>" +
-        (favMods.length
-          ? '<div class="fav-grid">' + favMods.map(favItemHtml).join("") + "</div>"
-          : profileEmptyHtml("i-heart", "Пока пусто", "Нажмите на сердечко на карточке мода — он появится здесь.")) +
-      "</div>" +
-      '<div class="profile-block">' +
-        '<div class="profile-block-head"><h3><svg class="icon" aria-hidden="true"><use href="#i-bookmark"></use></svg>Сохранённые статьи</h3><span>' + savedItems.length + " из " + window.SA.NEWS.length + "</span></div>" +
-        (savedItems.length
-          ? '<div class="saved-list">' + savedItems.map(savedItemHtml).join("") + "</div>"
-          : profileEmptyHtml("i-bookmark", "Нет сохранённых статей", "Откройте новость и нажмите «Сохранить» — статья появится здесь.")) +
-      "</div>"
-    );
-  }
-
   function downloadsPanelHtml(user) {
     return (
       '<div class="profile-block">' +
@@ -505,7 +359,7 @@
                 "</li>"
               );
             }).join("") + "</ul>"
-          : profileEmptyHtml("i-download", "Загрузок пока нет", "Скачайте лаунчер, архив модов или отдельный мод — всё сохранится здесь.")) +
+          : profileEmptyHtml("i-download", "Загрузок пока нет", "Скачайте установщик лаунчера или архив модов — всё сохранится здесь.")) +
         '<p class="profile-hint">Здесь сохраняются последние ' + MAX_HISTORY + " загрузок, выполненных под вашим аккаунтом.</p>" +
       "</div>"
     );
@@ -537,7 +391,7 @@
       "</div>" +
       '<div class="profile-block profile-block--danger">' +
         '<div class="profile-block-head"><h3><svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>Удаление аккаунта</h3></div>' +
-        '<p class="danger-text">Аккаунт, избранное, сохранённые статьи и история загрузок будут удалены без возможности восстановления.</p>' +
+        '<p class="danger-text">Аккаунт, история загрузок и настройки будут удалены без возможности восстановления.</p>' +
         '<form class="account-form" data-account-form="delete-account" novalidate>' +
           '<label class="field">' +
             '<span class="field-label">Пароль для подтверждения</span>' +
@@ -566,15 +420,10 @@
   }
 
   function profileHtml(user) {
-    const favCount = user.favorites.length;
-    const savedCount = user.savedNews.length;
     const dlCount = user.downloads.length;
     const joined = formatJoinDate(user.createdAt);
     const panelId = "profileTab" + profileTab.charAt(0).toUpperCase() + profileTab.slice(1);
-    let panel = "";
-    if (profileTab === "downloads") panel = downloadsPanelHtml(user);
-    else if (profileTab === "settings") panel = settingsPanelHtml(user);
-    else panel = favoritesPanelHtml(user);
+    const panel = profileTab === "settings" ? settingsPanelHtml(user) : downloadsPanelHtml(user);
 
     return (
       '<div class="account-head">' +
@@ -591,13 +440,7 @@
         "</button>" +
       "</div>" +
       storageWarningHtml() +
-      '<div class="account-stats">' +
-        '<div class="account-stat"><strong data-stat="favorites">' + favCount + "</strong><span>" + plural(favCount, "мод в избранном", "мода в избранном", "модов в избранном") + "</span></div>" +
-        '<div class="account-stat"><strong data-stat="saved">' + savedCount + "</strong><span>" + plural(savedCount, "статья", "статьи", "статей") + "</span></div>" +
-        '<div class="account-stat"><strong data-stat="downloads">' + dlCount + "</strong><span>" + plural(dlCount, "загрузка", "загрузки", "загрузок") + "</span></div>" +
-      "</div>" +
       '<div class="account-tabs" role="tablist" aria-label="Разделы личного кабинета">' +
-        profileTabButton("favorites", "Избранное", favCount, "i-heart") +
         profileTabButton("downloads", "Загрузки", dlCount, "i-download") +
         profileTabButton("settings", "Настройки", null, "i-lock") +
       "</div>" +
@@ -681,7 +524,6 @@
     clearRegisterHash();
     accountOpen = false;
     accountModal.hidden = true;
-    pendingAction = null;
     const newsStillOpen = !!(window.SA && typeof window.SA.isNewsModalOpen === "function" && window.SA.isNewsModalOpen());
     if (!newsStillOpen) document.body.classList.remove("modal-open");
 
@@ -702,28 +544,12 @@
     saveSession(token);
     accountUser = normalizeUser(user);
 
-    let pendingToast = extraToast || null;
-    if (pendingAction) {
-      const action = pendingAction;
-      pendingAction = null;
-      if (action.type === "favorite" && window.SA.MODS.some(function (m) { return m.name === action.name; })) {
-        if (accountUser.favorites.indexOf(action.name) === -1) accountUser.favorites.unshift(action.name);
-        pendingToast = "Мод «" + action.name + "» добавлен в избранное.";
-      } else if (action.type === "news" && window.SA.NEWS.some(function (n) { return n.id === action.id; })) {
-        if (accountUser.savedNews.indexOf(action.id) === -1) accountUser.savedNews.unshift(action.id);
-        const item = window.SA.NEWS.find(function (n) { return n.id === action.id; });
-        pendingToast = item ? "Статья «" + item.title + "» сохранена." : "Статья сохранена.";
-      }
-      queueProfileWrite();
-    }
-
     authTab = "login";
-    profileTab = "favorites";
+    profileTab = "downloads";
     renderHeaderAccount();
-    syncAll();
-    renderAccount('[data-profile-tab="favorites"]', true);
+    renderAccount('[data-profile-tab="downloads"]', true);
     showToast(mode === "register" ? "Аккаунт создан. Добро пожаловать!" : "Вы вошли как " + accountUser.username, "success");
-    if (pendingToast) showToast(pendingToast, "success");
+    if (extraToast) showToast(extraToast, "success");
   }
 
   function showFormError(form, message, fieldName) {
@@ -821,11 +647,9 @@
     authEpoch += 1;
     accountUser = null;
     saveSession(null);
-    pendingAction = null;
     authTab = "login";
-    profileTab = "favorites";
+    profileTab = "downloads";
     renderHeaderAccount();
-    syncAll();
     renderAccount('[data-auth-tab="login"]', true);
     showToast("Вы вышли из аккаунта.", "info");
     if (token) {
@@ -905,11 +729,9 @@
       authEpoch += 1;
       accountUser = null;
       saveSession(null);
-      pendingAction = null;
       authTab = "login";
-      profileTab = "favorites";
+      profileTab = "downloads";
       renderHeaderAccount();
-      syncAll();
       renderAccount('[data-auth-tab="login"]', true);
       showToast("Аккаунт удалён.", "info");
     } catch (err) {
@@ -926,71 +748,7 @@
     }
   }
 
-  /* ---------- Избранное, статьи, загрузки ---------- */
-  function toggleFavorite(name) {
-    const user = currentUser();
-    if (!user) {
-      pendingAction = { type: "favorite", name: name };
-      openAccount();
-      return;
-    }
-    const index = user.favorites.indexOf(name);
-    if (index === -1) {
-      user.favorites.unshift(name);
-      showToast("Мод «" + name + "» добавлен в избранное.", "success");
-    } else {
-      user.favorites.splice(index, 1);
-      showToast("Мод «" + name + "» убран из избранного.", "info");
-    }
-    queueProfileWrite();
-    syncFavButtons();
-  }
-
-  function removeFavoriteFromProfile(name) {
-    const user = currentUser();
-    if (!user) return;
-    const index = user.favorites.indexOf(name);
-    if (index === -1) return;
-    user.favorites.splice(index, 1);
-    queueProfileWrite();
-    syncFavButtons();
-    renderAccount('[data-profile-tab="favorites"]');
-    showToast("Мод «" + name + "» убран из избранного.", "info");
-  }
-
-  function toggleNewsSaved(id) {
-    const user = currentUser();
-    if (!user) {
-      pendingAction = { type: "news", id: id };
-      openAccount();
-      return;
-    }
-    const index = user.savedNews.indexOf(id);
-    if (index === -1) {
-      user.savedNews.unshift(id);
-      showToast("Статья сохранена в личном кабинете.", "success");
-    } else {
-      user.savedNews.splice(index, 1);
-      showToast("Статья убрана из сохранённых.", "info");
-    }
-    queueProfileWrite();
-    if (window.SA && typeof window.SA.refreshNews === "function") window.SA.refreshNews();
-    syncNewsModal(id);
-  }
-
-  function removeSavedNewsFromProfile(id) {
-    const user = currentUser();
-    if (!user) return;
-    const index = user.savedNews.indexOf(id);
-    if (index === -1) return;
-    user.savedNews.splice(index, 1);
-    queueProfileWrite();
-    if (window.SA && typeof window.SA.refreshNews === "function") window.SA.refreshNews();
-    syncNewsModal(activeNewsId);
-    renderAccount('[data-profile-tab="favorites"]');
-    showToast("Статья убрана из сохранённых.", "info");
-  }
-
+  /* ---------- История загрузок ---------- */
   function recordDownload(link) {
     const user = currentUser();
     if (!user) return;
@@ -1059,27 +817,6 @@
       return;
     }
 
-    const unfavBtn = event.target.closest("[data-profile-unfav]");
-    if (unfavBtn) {
-      removeFavoriteFromProfile(unfavBtn.getAttribute("data-profile-unfav") || "");
-      return;
-    }
-
-    const unsaveBtn = event.target.closest("[data-profile-unsave-news]");
-    if (unsaveBtn) {
-      removeSavedNewsFromProfile(unsaveBtn.getAttribute("data-profile-unsave-news") || "");
-      return;
-    }
-
-    const readBtn = event.target.closest("[data-profile-read-news]");
-    if (readBtn) {
-      const id = readBtn.getAttribute("data-profile-read-news");
-      closeAccount({ restoreFocus: false });
-      if (accountButton) accountButton.focus({ preventScroll: true });
-      if (window.SA && typeof window.SA.openNews === "function") window.SA.openNews(id);
-      return;
-    }
-
     if (event.target.closest("[data-clear-downloads]")) {
       const user = currentUser();
       if (!user || !user.downloads.length) return;
@@ -1129,17 +866,6 @@
       return;
     }
 
-    const favButton = event.target.closest("[data-fav-mod]");
-    if (favButton) {
-      toggleFavorite(favButton.getAttribute("data-fav-mod") || "");
-      return;
-    }
-
-    if (event.target.closest("#modalSaveNews")) {
-      if (activeNewsId) toggleNewsSaved(activeNewsId);
-      return;
-    }
-
     const downloadLink = event.target.closest("a[download]");
     if (downloadLink) recordDownload(downloadLink);
   });
@@ -1174,34 +900,11 @@
   /* ---------- Публичный интерфейс ---------- */
   window.SA_ACCOUNT = {
     toast: showToast,
-    isFavorite: isFavorite,
-    isNewsSaved: isNewsSaved,
-    syncNewsModal: syncNewsModal,
     isLoggedIn: function () { return !!currentUser(); },
     getUsername: function () { const u = currentUser(); return u ? u.username : null; }
   };
 
   /* ---------- Инициализация ---------- */
-  function pruneUserData() {
-    if (!window.SA || !accountUser) return;
-    let changed = false;
-    const validFavs = accountUser.favorites.filter(function (name) {
-      return window.SA.MODS.some(function (m) { return m.name === name; });
-    });
-    if (validFavs.length !== accountUser.favorites.length) {
-      accountUser.favorites = validFavs;
-      changed = true;
-    }
-    const validNews = accountUser.savedNews.filter(function (id) {
-      return window.SA.NEWS.some(function (n) { return n.id === id; });
-    });
-    if (validNews.length !== accountUser.savedNews.length) {
-      accountUser.savedNews = validNews;
-      changed = true;
-    }
-    if (changed) queueProfileWrite();
-  }
-
   function restoreSession() {
     if (!sessionToken) return;
     const epoch = authEpoch;
@@ -1212,9 +915,7 @@
         return;
       }
       accountUser = normalizeUser(data.user);
-      pruneUserData();
       renderHeaderAccount();
-      syncAll();
       if (accountOpen) renderAccount(null, false);
     }, function (err) {
       if (epoch !== authEpoch) return;
@@ -1227,8 +928,6 @@
 
   function initAccount() {
     renderHeaderAccount();
-    syncNewsModal(activeNewsId);
-    syncAll();
     restoreSession();
     syncHashRoute();
   }
