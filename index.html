@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stone Awakening — лаунчер, моды и новости</title>
+  <meta name="description" content="Stone Awakening — стимпанк-лаунчер и сборка Minecraft на NeoForge 1.21.1: 10 модов на оптимизацию, свежие новости и быстрый запуск игры.">
+  <meta name="theme-color" content="#120c08">
+  <link rel="icon" type="image/x-icon" href="assets/img/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon-16.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="canonical" href="https://bluescreen120.github.io/stone-awakening/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="Stone Awakening">
+  <meta property="og:url" content="https://bluescreen120.github.io/stone-awakening/">
+  <meta property="og:title" content="Stone Awakening — лаунчер, моды и новости">
+  <meta property="og:description" content="Стимпанк-лаунчер и сборка Minecraft на NeoForge 1.21.1: 10 модов на оптимизацию, свежие новости и быстрый запуск игры.">
+  <meta property="og:image" content="https://bluescreen120.github.io/stone-awakening/assets/img/og-avatar.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Stone Awakening — стимпанк-лаунчер и сборка Minecraft на NeoForge 1.21.1">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://bluescreen120.github.io/stone-awakening/assets/img/og-avatar.jpg">
+  <link rel="stylesheet" href="css/styles.css?v=3">
+  <script src="js/support-config.js?v=2" defer></script>
+  <script src="js/app.js?v=2" defer></script>
+  <script src="js/account.js?v=2" defer></script>
+  <script src="js/support.js?v=2" defer></script>
+  <script src="js/effects.js?v=1" defer></script>
+</head>
+<body>
+  <!-- SVG-спрайт с иконками -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="deco-gear" viewBox="0 0 200 200">
+      <g fill="currentColor">
+        <rect x="92" y="2" width="16" height="34" rx="4" transform="rotate(0 100 100)"/>
+        <rect x="92" y="2" width="16" height="34" rx="4" transform="rotate(30 100 100)"/>
+        <rect x="92" y="2" width="16" height="34" rx="4" transform="rotate(60 100 100)"/>
+        <rect x="92" y="2" width="16" height="34" rx="4" transform="rotate(90 100 100)"/>
+        <rect x="92" y="2" width="16" height="34" rx="4" transform="rotate(120 100 100)"/>
+        <rect x="92" y="2" width="16" height="34" rx="4" transform="rotate(150 100 100)"/>
+        <rect x="92" y="2" width="16" height="34" rx="4" transform="rotate(180 100 100)"/>
+        <rect x="92" y="2" width="16" height="34" rx="4" transform="rotate(210 100 100)"/>
+        <rect x="92" y="2" width="16" height="34" rx="4" transform="rotate(240 100 100)"/>
+        <rect x="92" y="2" width="16" height="34" rx="4" transform="rotate(270 100 100)"/>
+        <rect x="92" y="2" width="16" height="34" rx="4" transform="rotate(300 100 100)"/>
+        <rect x="92" y="2" width="16" height="34" rx="4" transform="rotate(330 100 100)"/>
+      </g>
+      <circle cx="100" cy="100" r="71" fill="none" stroke="currentColor" stroke-width="20"/>
+      <circle cx="100" cy="101" r="45" fill="none" stroke="currentColor" stroke-width="6" opacity="0.7"/>
+      <path d="M100 34v132M34 100h132" stroke="currentColor" stroke-width="7" opacity="0.55"/>
+      <circle cx="100" cy="100" r="17" fill="none" stroke="currentColor" stroke-width="10"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16"/>
+    </symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24">
+      <path d="M12 4v15m0 0 6-6m-6 6-6-6"/>
+    </symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24">
+      <path d="M4 12h15m0 0-6-6m6 6-6 6"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="7"/>
+      <path d="m20 20-3.6-3.6"/>
+    </symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3.4"/>
+      <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 9.4a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.26.6.85 1 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.03Z"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6 6 18"/>
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>
+    </symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24">
+      <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/>
+    </symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24">
+      <rect x="7" y="7" width="10" height="10" rx="2"/>
+      <path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/>
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M3 12h18M12 3c2.8 2.7 4.2 5.7 4.2 9s-1.4 6.3-4.2 9c-2.8-2.7-4.2-5.7-4.2-9S9.2 5.7 12 3Z"/>
+    </symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="13" rx="2"/>
+      <path d="M8 21h8M12 17v4"/>
+    </symbol>
+    <symbol id="i-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="4"/>
+      <path d="M4 21c.8-4 3.7-6.2 8-6.2s7.2 2.2 8 6.2"/>
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24">
+      <path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9"/>
+      <path d="M18.5 3.5v4h-4M5.5 20.5v-4h4"/>
+    </symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24">
+      <path d="m12 2.5 8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2L12 2.5Z"/>
+      <path d="m3.7 7.3 8.3 4.6 8.3-4.6M12 11.9v9.4"/>
+    </symbol>
+    <symbol id="i-window" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="14" rx="2"/>
+      <path d="M3 9h18M8 14h8"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 11v5M12 7.5v.5"/>
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24">
+      <path d="M12 20.5s-7.5-4.6-9.3-9.2A5.2 5.2 0 0 1 12 6.2a5.2 5.2 0 0 1 9.3 5.1c-1.8 4.6-9.3 9.2-9.3 9.2Z"/>
+    </symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24">
+      <path d="M6.5 3.5h11a1 1 0 0 1 1 1V21l-6.5-4.2L5.5 21V4.5a1 1 0 0 1 1-1Z"/>
+    </symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24">
+      <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="4.5" y="10.5" width="15" height="10" rx="2"/>
+      <path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7M12 14.5v2.3"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7.5V12l3.2 2"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 12a2 2 0 0 0 2 1.8h5.2a2 2 0 0 0 2-1.8l.9-12M10 11v5.5M14 11v5.5"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="m5 12.5 4.2 4.2L19 6.8"/>
+    </symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24">
+      <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/>
+    </symbol>
+    <symbol id="i-share" viewBox="0 0 24 24">
+      <circle cx="18" cy="5" r="3"/>
+      <circle cx="6" cy="12" r="3"/>
+      <circle cx="18" cy="19" r="3"/>
+      <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>
+    </symbol>
+    <symbol id="i-help" viewBox="0 0 24 24">
+      <path d="M21 11.6a8.4 8.4 0 0 1-8.4 8.4H7.2L3 22v-5.4a8.4 8.4 0 0 1 8.4-8.6h1.2A8.4 8.4 0 0 1 21 11.6Z"/>
+      <path d="M9.4 12.8a2.7 2.7 0 1 1 4.1 2.3c-.9.6-1.5 1-1.5 1.9M12 18.6v.3"/>
+    </symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24">
+      <path d="m6 9 6 6 6-6"/>
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="9" y="9" width="11" height="11" rx="2"/>
+      <path d="M5 15V6a2 2 0 0 1 2-2h9"/>
+    </symbol>
+  </svg>
+
+  <a class="skip-link" href="#mods">Перейти к содержанию</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Stone Awakening — на главную">
+        <img class="brand-emblem" src="assets/img/avatar-96.png" width="96" height="96" alt="Логотип Stone Awakening">
+        <span class="brand-text">
+          <span class="brand-title">STONE AWAKENING</span>
+          <span class="brand-sub">STEAMPUNK LAUNCHER</span>
+        </span>
+      </a>
+
+      <nav class="primary-nav" id="primaryNav" aria-label="Разделы сайта">
+        <a href="#mods" data-nav="mods">Моды</a>
+        <a href="#launcher" data-nav="launcher">Лаунчер</a>
+        <a href="#news" data-nav="news">Новости</a>
+        <a href="#support" data-nav="support">Поддержка</a>
+      </nav>
+
+      <button class="account-btn" id="accountButton" type="button" aria-haspopup="dialog" aria-controls="accountModal" aria-label="Личный кабинет">
+        <span class="account-btn-avatar" id="accountButtonAvatar" aria-hidden="true"><svg class="icon"><use href="#i-user"></use></svg></span>
+        <span class="account-btn-label" id="accountButtonLabel">Войти</span>
+      </button>
+
+      <div class="header-status" title="Актуальная версия сборки">
+        <span class="status-dot"></span>
+        <span>NeoForge 1.21.1</span>
+      </div>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="primaryNav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ГЛАВНЫЙ БАННЕР -->
+    <div class="hero" id="top" role="region" aria-labelledby="heroTitle" data-parallax-scope>
+      <div class="hero-bg" aria-hidden="true">
+        <div class="parallax-layer" data-parallax="0.16" data-parallax-mouse="24">
+          <svg class="deco-gear deco-gear-a"><use href="#deco-gear"></use></svg>
+        </div>
+        <div class="parallax-layer" data-parallax="-0.1" data-parallax-mouse="-14">
+          <svg class="deco-gear deco-gear-b"><use href="#deco-gear"></use></svg>
+        </div>
+        <div class="parallax-layer" data-parallax="0.06" data-parallax-mouse="7">
+          <div class="hero-grid-lines"></div>
+        </div>
+        <div class="parallax-layer parallax-layer--embers" data-parallax="0.22" data-parallax-mouse="34">
+          <div class="hero-embers">
+            <span class="ember" style="--x: 6%; --s: 3px; --d: -1s; --t: 12s; --drift: 26px; --rise: 72vh; --o: 0.7;"></span>
+            <span class="ember" style="--x: 13%; --s: 2px; --d: -6s; --t: 15s; --drift: -18px; --rise: 62vh; --o: 0.55;"></span>
+            <span class="ember" style="--x: 21%; --s: 4px; --d: -3s; --t: 13s; --drift: 30px; --rise: 80vh; --o: 0.8;"></span>
+            <span class="ember" style="--x: 29%; --s: 2px; --d: -9s; --t: 16s; --drift: 14px; --rise: 68vh; --o: 0.5;"></span>
+            <span class="ember" style="--x: 37%; --s: 3px; --d: -4.5s; --t: 11s; --drift: -24px; --rise: 76vh; --o: 0.7;"></span>
+            <span class="ember" style="--x: 44%; --s: 2px; --d: -11s; --t: 17s; --drift: 20px; --rise: 58vh; --o: 0.45;"></span>
+            <span class="ember" style="--x: 52%; --s: 3px; --d: -2s; --t: 14s; --drift: -16px; --rise: 82vh; --o: 0.65;"></span>
+            <span class="ember" style="--x: 59%; --s: 4px; --d: -7.5s; --t: 12.5s; --drift: 28px; --rise: 70vh; --o: 0.75;"></span>
+            <span class="ember" style="--x: 66%; --s: 2px; --d: -5s; --t: 15.5s; --drift: -20px; --rise: 64vh; --o: 0.5;"></span>
+            <span class="ember" style="--x: 73%; --s: 3px; --d: -10s; --t: 13.5s; --drift: 22px; --rise: 78vh; --o: 0.7;"></span>
+            <span class="ember" style="--x: 80%; --s: 4px; --d: -0.5s; --t: 11.5s; --drift: -26px; --rise: 74vh; --o: 0.8;"></span>
+            <span class="ember" style="--x: 86%; --s: 2px; --d: -8s; --t: 16.5s; --drift: 16px; --rise: 60vh; --o: 0.5;"></span>
+            <span class="ember" style="--x: 91%; --s: 3px; --d: -3.5s; --t: 14.5s; --drift: -14px; --rise: 84vh; --o: 0.65;"></span>
+            <span class="ember" style="--x: 96%; --s: 2px; --d: -12s; --t: 18s; --drift: 18px; --rise: 66vh; --o: 0.45;"></span>
+          </div>
+        </div>
+        <div class="parallax-layer parallax-layer--steam" data-parallax="0.09" data-parallax-mouse="12">
+          <div class="hero-steam">
+            <span class="steam steam-a"></span>
+            <span class="steam steam-b"></span>
+            <span class="steam steam-c"></span>
+          </div>
+        </div>
+        <div class="parallax-layer" data-parallax="0.15" data-parallax-mouse="22">
+          <svg class="deco-gear deco-gear-c"><use href="#deco-gear"></use></svg>
+        </div>
+        <div class="parallax-layer parallax-layer--orbs" data-parallax="-0.07" data-parallax-mouse="-18">
+          <span class="hero-orb hero-orb-a"></span>
+          <span class="hero-orb hero-orb-b"></span>
+        </div>
+      </div>
+
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span>Steampunk launcher · NeoForge 1.21.1</div>
+          <h1 class="hero-title" id="heroTitle"><span>STONE</span> <span>AWAKENING</span></h1>
+          <p class="hero-tagline">Мир пара, латуни и небесных дирижаблей</p>
+          <p class="hero-desc">Лаунчер, моды сборки и свежие новости — всё для быстрого старта в одном месте. Запускайте NeoForge 1.21.1 и поднимайтесь на борт.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/BlueScreen120/stone-awakening/releases/latest/download/StoneAwakeningLauncher-Setup-1.2.0.exe" download data-download-name="Установщик лаунчера Stone Awakening 1.2.0 (EXE)">
+              <svg class="icon"><use href="#i-download"></use></svg>Скачать установщик<span class="btn-note">EXE · 1,0 ГБ</span>
+            </a>
+            <a class="btn btn-secondary" href="#mods">
+              Моды сборки<svg class="icon"><use href="#i-arrow-down"></use></svg>
+            </a>
+            <a class="btn btn-discord" href="https://discord.gg/3p5yQKhKe" target="_blank" rel="noopener noreferrer" data-support-invite title="Stone Awakening в Discord — откроется в новой вкладке">
+              <svg class="icon icon--fill" aria-hidden="true"><use href="#i-discord"></use></svg>Discord<span class="sr-only"> (откроется в новой вкладке)</span>
+            </a>
+          </div>
+          <dl class="hero-stats">
+            <div><dt>10</dt><dd>модов оптимизации</dd></div>
+            <div><dt>1.21.1</dt><dd>NeoForge</dd></div>
+            <div><dt>1.2.0</dt><dd>версия лаунчера</dd></div>
+          </dl>
+        </div>
+
+        <div class="hero-showcase">
+          <div class="showcase-glow" aria-hidden="true"></div>
+          <div class="showcase-frame">
+            <img src="assets/img/launcher.jpg" width="1280" height="720" alt="Главный экран лаунчера Stone Awakening с вкладкой «Играть»">
+          </div>
+          <div class="float-badge float-badge-top"><span class="status-dot"></span>NeoForge 1.21.1</div>
+          <div class="float-badge float-badge-bottom"><svg class="icon"><use href="#i-gear"></use></svg>10 модов · оптимизация</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- МОДЫ -->
+    <section class="section mods-section" id="mods" data-parallax-scope aria-labelledby="modsTitle">
+      <div class="section-deco" aria-hidden="true">
+        <div class="parallax-layer" data-parallax="0.08" data-parallax-mouse="12">
+          <svg class="deco-gear deco-gear-mods-a"><use href="#deco-gear"></use></svg>
+        </div>
+        <div class="parallax-layer" data-parallax="-0.06" data-parallax-mouse="-10">
+          <svg class="deco-gear deco-gear-mods-b"><use href="#deco-gear"></use></svg>
+        </div>
+        <div class="parallax-layer" data-parallax="0.05" data-parallax-mouse="8">
+          <div class="section-embers">
+            <span class="ember" style="--x: 7%; --s: 2px; --d: -2s; --t: 15s; --drift: 22px; --rise: 54vh; --o: 0.5;"></span>
+            <span class="ember" style="--x: 19%; --s: 3px; --d: -8s; --t: 12s; --drift: -18px; --rise: 46vh; --o: 0.6;"></span>
+            <span class="ember" style="--x: 33%; --s: 2px; --d: -5s; --t: 17s; --drift: 16px; --rise: 58vh; --o: 0.4;"></span>
+            <span class="ember" style="--x: 48%; --s: 3px; --d: -11s; --t: 13s; --drift: -24px; --rise: 48vh; --o: 0.5;"></span>
+            <span class="ember" style="--x: 63%; --s: 2px; --d: -1s; --t: 16s; --drift: 20px; --rise: 56vh; --o: 0.45;"></span>
+            <span class="ember" style="--x: 78%; --s: 3px; --d: -7s; --t: 14s; --drift: -16px; --rise: 44vh; --o: 0.55;"></span>
+            <span class="ember" style="--x: 89%; --s: 2px; --d: -4s; --t: 18s; --drift: 18px; --rise: 52vh; --o: 0.4;"></span>
+            <span class="ember" style="--x: 96%; --s: 2px; --d: -9s; --t: 13.5s; --drift: -14px; --rise: 50vh; --o: 0.5;"></span>
+          </div>
+        </div>
+      </div>
+      <div class="container">
+        <div class="section-head section-head--split">
+          <div class="section-head-text">
+            <div class="eyebrow"><span class="eyebrow-line"></span>Состав сборки</div>
+            <h2 class="section-title" id="modsTitle">Моды</h2>
+            <p class="section-lead">10 базовых модов на оптимизацию для NeoForge 1.21.1. Лаунчер скачивает и подключает их автоматически — вручную ничего устанавливать не нужно.</p>
+          </div>
+          <a class="btn btn-primary btn-compact" href="downloads/stone-awakening-mods.zip" download data-download-name="Архив всех модов сборки (ZIP)">
+            <svg class="icon"><use href="#i-download"></use></svg>Скачать все<span class="btn-note">ZIP · 5,0 МБ</span>
+          </a>
+        </div>
+
+        <div class="mods-toolbar">
+          <label class="search-box" for="modSearch">
+            <svg class="icon"><use href="#i-search"></use></svg>
+            <input type="search" id="modSearch" placeholder="Поиск по названию или описанию" autocomplete="off" spellcheck="false">
+          </label>
+          <div class="filter-chips" id="modFilters" role="group" aria-label="Фильтр модов по категории">
+            <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">Все <span class="chip-count" data-count="all">10</span></button>
+            <button class="chip" type="button" data-filter="render" aria-pressed="false">Рендер <span class="chip-count" data-count="render">5</span></button>
+            <button class="chip" type="button" data-filter="logic" aria-pressed="false">Логика <span class="chip-count" data-count="logic">1</span></button>
+            <button class="chip" type="button" data-filter="memory" aria-pressed="false">Память <span class="chip-count" data-count="memory">2</span></button>
+            <button class="chip" type="button" data-filter="world" aria-pressed="false">Мир <span class="chip-count" data-count="world">1</span></button>
+            <button class="chip" type="button" data-filter="client" aria-pressed="false">Клиент <span class="chip-count" data-count="client">1</span></button>
+          </div>
+        </div>
+
+        <div class="mods-status"><span id="modsShown">Показано 10 из 10</span></div>
+
+        <div class="mods-grid" id="modsGrid" aria-live="polite"></div>
+
+        <div class="empty-state" id="modsEmpty" hidden>
+          <div class="empty-icon"><svg><use href="#i-search"></use></svg></div>
+          <h3>Ничего не найдено</h3>
+          <p>Попробуйте изменить запрос или выбрать другую категорию.</p>
+          <button class="btn btn-secondary" type="button" id="modsEmptyReset">Сбросить фильтры</button>
+        </div>
+
+        <div class="mods-cta">
+          <div class="mods-cta-text">
+            <div class="mods-cta-icon"><svg class="icon"><use href="#i-cube"></use></svg></div>
+            <div>
+              <h3>Установить всё сразу</h3>
+              <p>Архив со всеми 10 модами для папки <code>mods</code> · 5,0 МБ</p>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="downloads/stone-awakening-mods.zip" download data-download-name="Архив всех модов сборки (ZIP)">
+            <svg class="icon"><use href="#i-download"></use></svg>Скачать архив модов
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЛАУНЧЕР -->
+    <section class="section launcher-section" id="launcher" data-parallax-scope aria-labelledby="launcherTitle">
+      <div class="section-deco" aria-hidden="true">
+        <div class="parallax-layer" data-parallax="0.07" data-parallax-mouse="10">
+          <svg class="deco-gear deco-gear-launch-a"><use href="#deco-gear"></use></svg>
+        </div>
+        <div class="parallax-layer" data-parallax="-0.07" data-parallax-mouse="-12">
+          <svg class="deco-gear deco-gear-launch-b"><use href="#deco-gear"></use></svg>
+        </div>
+        <div class="parallax-layer" data-parallax="0.05" data-parallax-mouse="16">
+          <span class="section-orb section-orb--launcher"></span>
+        </div>
+      </div>
+      <div class="container launcher-grid">
+        <div class="launcher-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span>Запуск игры</div>
+          <h2 class="section-title" id="launcherTitle">Лаунчер</h2>
+          <p class="section-lead">Фирменный лаунчер Stone Awakening: готовый профиль NeoForge 1.21.1, автоматические обновления и аккуратный запуск игры.</p>
+
+          <div class="features">
+            <div class="feature">
+              <div class="feature-icon"><svg><use href="#i-user"></use></svg></div>
+              <div>
+                <h3>Авторизация по нику</h3>
+                <p>Любой ник от 2 символов — пароль и регистрация не нужны.</p>
+              </div>
+            </div>
+            <div class="feature">
+              <div class="feature-icon"><svg><use href="#i-refresh"></use></svg></div>
+              <div>
+                <h3>Автообновление</h3>
+                <p>Моды, библиотеки и файлы профиля скачиваются при запуске.</p>
+              </div>
+            </div>
+            <div class="feature">
+              <div class="feature-icon"><svg><use href="#i-cube"></use></svg></div>
+              <div>
+                <h3>NeoForge 1.21.1</h3>
+                <p>Профиль «Stone Awakening» с 10 модами оптимизации уже настроен.</p>
+              </div>
+            </div>
+            <div class="feature">
+              <div class="feature-icon"><svg><use href="#i-window"></use></svg></div>
+              <div>
+                <h3>Не мешает игре</h3>
+                <p>Скрывается при запуске Minecraft и возвращается после выхода.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="launcher-meta">
+            <div class="meta-pill"><span>Версия лаунчера</span><strong>1.2.0</strong></div>
+            <div class="meta-pill"><span>Профиль</span><strong>NeoForge 1.21.1</strong></div>
+            <div class="meta-pill"><span>Система</span><strong>Windows · Java 21</strong></div>
+          </div>
+
+          <div class="launcher-actions">
+            <a class="btn btn-primary" href="https://github.com/BlueScreen120/stone-awakening/releases/latest/download/StoneAwakeningLauncher-Setup-1.2.0.exe" download data-download-name="Установщик лаунчера Stone Awakening 1.2.0 (EXE)">
+              <svg class="icon"><use href="#i-download"></use></svg>Скачать установщик<span class="btn-note">EXE · 1,0 ГБ</span>
+            </a>
+            <a class="btn btn-secondary" href="downloads/Launcher.jar" download data-download-name="Launcher.jar 1.2.0">
+              <svg class="icon"><use href="#i-download"></use></svg>Только Launcher.jar<span class="btn-note">JAR · 11,0 МБ</span>
+            </a>
+            <a class="btn btn-secondary" href="downloads/StoneAwakeningLauncher.zip" download data-download-name="Архив лаунчера с инструкцией (ZIP)">
+              <svg class="icon"><use href="#i-download"></use></svg>Архив с инструкцией<span class="btn-note">ZIP · 10,3 МБ</span>
+            </a>
+          </div>
+
+          <p class="launcher-note">
+            <svg class="icon"><use href="#i-info"></use></svg>
+            <span>Установщик создаст ярлык <strong>«Stone Awakening»</strong> на рабочем столе и в меню «Пуск», установит лаунчер, встроенный сервер обновлений и Java 21. Права администратора не нужны — всё ставится в папку пользователя.</span>
+          </p>
+        </div>
+
+        <div class="launcher-visual">
+          <div class="showcase-glow" aria-hidden="true"></div>
+          <div class="showcase-frame showcase-frame--static">
+            <img src="assets/img/launcher.jpg" width="1280" height="720" loading="lazy" alt="Окно лаунчера Stone Awakening: кнопка «Играть», профиль NeoForge 1.21.1 и последние новости">
+          </div>
+          <div class="float-badge float-badge-top"><svg class="icon"><use href="#i-gear"></use></svg>Версия 1.2.0</div>
+          <div class="float-badge float-badge-bottom"><span class="status-dot"></span>Профиль готов к запуску</div>
+          <p class="launcher-caption">Главный экран лаунчера — вкладка «Играть»</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- НОВОСТИ -->
+    <section class="section news-section" id="news" data-parallax-scope aria-labelledby="newsTitle">
+      <div class="section-deco" aria-hidden="true">
+        <div class="parallax-layer" data-parallax="0.06" data-parallax-mouse="9">
+          <svg class="deco-gear deco-gear-news-a"><use href="#deco-gear"></use></svg>
+        </div>
+        <div class="parallax-layer" data-parallax="-0.05" data-parallax-mouse="-8">
+          <svg class="deco-gear deco-gear-news-b"><use href="#deco-gear"></use></svg>
+        </div>
+        <div class="parallax-layer" data-parallax="0.04" data-parallax-mouse="14">
+          <span class="section-orb section-orb--news"></span>
+        </div>
+      </div>
+      <div class="container">
+        <div class="section-head section-head--center">
+          <div class="eyebrow eyebrow--center"><span class="eyebrow-line"></span>Что нового<span class="eyebrow-line"></span></div>
+          <h2 class="section-title" id="newsTitle">Новости</h2>
+          <p class="section-lead">Обновления лаунчера, сборки и мира Stone Awakening.</p>
+        </div>
+
+        <div class="news-layout">
+          <div id="newsFeatured"></div>
+          <div class="news-side" id="newsSide"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ПОДДЕРЖКА -->
+    <section class="section support-section" id="support" data-parallax-scope aria-labelledby="supportTitle">
+      <div class="support-bg" aria-hidden="true">
+        <div class="parallax-layer" data-parallax="0.12" data-parallax-mouse="16">
+          <svg class="deco-gear deco-gear-support-a"><use href="#deco-gear"></use></svg>
+        </div>
+        <div class="parallax-layer" data-parallax="-0.08" data-parallax-mouse="-12">
+          <svg class="deco-gear deco-gear-support-b"><use href="#deco-gear"></use></svg>
+        </div>
+        <div class="parallax-layer" data-parallax="0.05" data-parallax-mouse="18">
+          <span class="section-orb section-orb--support"></span>
+        </div>
+        <div class="parallax-layer" data-parallax="0.06" data-parallax-mouse="10">
+          <div class="section-embers">
+            <span class="ember" style="--x: 6%; --s: 2px; --d: -3s; --t: 16s; --drift: 20px; --rise: 50vh; --o: 0.45;"></span>
+            <span class="ember" style="--x: 22%; --s: 3px; --d: -9s; --t: 13s; --drift: -16px; --rise: 56vh; --o: 0.55;"></span>
+            <span class="ember" style="--x: 41%; --s: 2px; --d: -6s; --t: 15s; --drift: 14px; --rise: 44vh; --o: 0.4;"></span>
+            <span class="ember" style="--x: 57%; --s: 3px; --d: -1.5s; --t: 17s; --drift: -22px; --rise: 52vh; --o: 0.5;"></span>
+            <span class="ember" style="--x: 72%; --s: 2px; --d: -11s; --t: 14s; --drift: 18px; --rise: 48vh; --o: 0.45;"></span>
+            <span class="ember" style="--x: 85%; --s: 3px; --d: -4.5s; --t: 12.5s; --drift: -14px; --rise: 58vh; --o: 0.55;"></span>
+            <span class="ember" style="--x: 95%; --s: 2px; --d: -8s; --t: 15.5s; --drift: 12px; --rise: 46vh; --o: 0.4;"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="section-head section-head--center">
+          <div class="eyebrow eyebrow--center"><span class="eyebrow-line"></span>Помощь и сообщество<span class="eyebrow-line"></span></div>
+          <h2 class="section-title" id="supportTitle">Поддержка</h2>
+          <p class="section-lead">Опишите проблему в форме — тикет с уникальным номером уйдёт прямиком в канал поддержки Discord. А если ответ уже есть в частых вопросах, вы найдёте его справа.</p>
+        </div>
+
+        <div class="support-layout">
+          <div class="support-form-card">
+            <div class="support-form-head">
+              <div class="support-card-icon"><svg class="icon" aria-hidden="true"><use href="#i-help"></use></svg></div>
+              <div>
+                <h3>Написать в поддержку</h3>
+                <p>Лаунчер, сборка, аккаунт на сайте или идея — расскажите, что случилось, и мы разберёмся.</p>
+              </div>
+            </div>
+
+            <form class="support-form" id="supportForm" novalidate>
+              <div class="support-form-row">
+                <label class="field">
+                  <span class="field-label">Как к вам обращаться</span>
+                  <input type="text" name="name" id="supportName" maxlength="40" autocomplete="nickname" placeholder="Ник или имя" required>
+                </label>
+                <label class="field">
+                  <span class="field-label">Тема обращения</span>
+                  <select name="topic" id="supportTopic">
+                    <option value="Лаунчер и запуск игры">Лаунчер и запуск игры</option>
+                    <option value="Сборка и моды">Сборка и моды</option>
+                    <option value="Аккаунт на сайте">Аккаунт на сайте</option>
+                    <option value="Идея или другое">Идея или другое</option>
+                  </select>
+                </label>
+              </div>
+              <label class="field">
+                <span class="field-label">Контакт для ответа <span class="field-optional">— необязательно</span></span>
+                <input type="text" name="contact" id="supportContact" maxlength="80" autocomplete="off" placeholder="Discord-ник или e-mail">
+              </label>
+              <label class="field">
+                <span class="field-label">Сообщение</span>
+                <textarea name="message" id="supportMessage" rows="5" maxlength="1500" placeholder="Опишите проблему, текст ошибки или вопрос…" required></textarea>
+                <span class="field-hint"><span id="supportCount">0</span> / 1500 символов</span>
+              </label>
+              <div class="support-hp" aria-hidden="true">
+                <label>Оставьте это поле пустым<input type="text" name="website" id="supportWebsite" tabindex="-1" autocomplete="off"></label>
+              </div>
+              <p class="form-error" id="supportError" role="alert" hidden></p>
+              <p class="form-notice" id="supportNotice" role="status" hidden></p>
+              <p class="form-success" id="supportSuccess" role="status" hidden></p>
+              <div class="support-fallback" id="supportFallback" hidden>
+                <p class="support-fallback-text">Скопируйте тикет и вставьте его в канале поддержки в Discord — или откройте Discord и напишите туда.</p>
+                <div class="support-fallback-actions">
+                  <button class="btn btn-secondary btn-small" id="supportCopyTicket" type="button">
+                    <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>Скопировать тикет
+                  </button>
+                  <a class="btn btn-discord btn-small" id="supportFallbackOpen" href="https://discord.gg/3p5yQKhKe" target="_blank" rel="noopener noreferrer" data-support-invite>
+                    <svg class="icon icon--fill" aria-hidden="true"><use href="#i-discord"></use></svg>Открыть Discord<span class="sr-only"> (откроется в новой вкладке)</span>
+                  </a>
+                </div>
+                <label class="support-manual" id="supportManualWrap" hidden>
+                  <span>Не удалось скопировать автоматически — выделите текст и скопируйте вручную (Ctrl+C):</span>
+                  <textarea id="supportManualText" rows="5" readonly></textarea>
+                </label>
+              </div>
+              <div class="support-form-foot">
+                <p class="support-form-note">
+                  <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                  <span>Обращение станет тикетом в канале поддержки Discord. Пароли и другие секреты лучше не указывать.</span>
+                </p>
+                <button class="btn btn-primary support-submit" id="supportSubmit" type="submit">
+                  <svg class="icon icon--fill" aria-hidden="true"><use href="#i-discord"></use></svg><span id="supportSubmitLabel">Отправить в Discord</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <aside class="support-side">
+            <div class="support-card support-card--discord">
+              <div class="support-card-icon support-card-icon--discord"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-discord"></use></svg></div>
+              <h3>Сообщество в Discord</h3>
+              <p>Сборка, анонсы, помощь с запуском и другие инженеры. Заходите на борт!</p>
+              <a class="btn btn-discord" href="https://discord.gg/3p5yQKhKe" target="_blank" rel="noopener noreferrer" data-support-invite>
+                <svg class="icon icon--fill" aria-hidden="true"><use href="#i-discord"></use></svg>Открыть Discord<svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg><span class="sr-only"> (откроется в новой вкладке)</span>
+              </a>
+              <p class="support-card-link">discord.gg/3p5yQKhKe</p>
+              <div class="support-share-row">
+                <span>Хотите поддержать проект?</span>
+                <button class="link-btn" id="supportShare" type="button" data-share-url="https://bluescreen120.github.io/stone-awakening/">
+                  <svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg>Поделиться сайтом
+                </button>
+              </div>
+            </div>
+
+            <div class="support-faq">
+              <h3 class="support-col-title"><svg class="icon" aria-hidden="true"><use href="#i-help"></use></svg>Частые вопросы</h3>
+
+              <details class="faq-item" open>
+                <summary>
+                  <span>Как установить лаунчер и нужно ли ставить моды вручную?</span>
+                  <span class="faq-marker" aria-hidden="true"><svg class="icon"><use href="#i-chevron"></use></svg></span>
+                </summary>
+                <p class="faq-answer">Скачайте <strong>установщик Stone Awakening</strong> в разделе «Лаунчер» и запустите его — лаунчер, встроенный сервер обновлений и Java 21 установятся автоматически, а на рабочем столе появится ярлык «Stone Awakening». 10 модов оптимизации лаунчер скачает и подключит сам. Для ручной установки скачайте <strong>stone-awakening-mods.zip</strong> и распакуйте архив в папку <code>mods</code>.</p>
+              </details>
+
+              <details class="faq-item">
+                <summary>
+                  <span>Какая версия Minecraft и загрузчика используется?</span>
+                  <span class="faq-marker" aria-hidden="true"><svg class="icon"><use href="#i-chevron"></use></svg></span>
+                </summary>
+                <p class="faq-answer">Stone Awakening работает на <strong>NeoForge 1.21.1</strong>. В лаунчере версии 1.2.0 уже есть готовый профиль «Stone Awakening» — выбирать версию и устанавливать загрузчик вручную не нужно.</p>
+              </details>
+
+              <details class="faq-item">
+                <summary>
+                  <span>Зачем нужен аккаунт на сайте?</span>
+                  <span class="faq-marker" aria-hidden="true"><svg class="icon"><use href="#i-chevron"></use></svg></span>
+                </summary>
+                <p class="faq-answer">Аккаунт нужен для избранных модов, сохранённых статей и истории загрузок. Пароль защищён криптографическим хешированием, а данные профиля не передаются третьим лицам.</p>
+              </details>
+
+              <details class="faq-item">
+                <summary>
+                  <span>Игра тормозит или не запускается — что проверить?</span>
+                  <span class="faq-marker" aria-hidden="true"><svg class="icon"><use href="#i-chevron"></use></svg></span>
+                </summary>
+                <p class="faq-answer">Убедитесь, что установлена <strong>Java 21</strong>, и попробуйте изменить объём выделенной памяти во вкладке «Настройки» лаунчера. Если не помогло — напишите в поддержку и приложите текст ошибки или скриншот.</p>
+              </details>
+
+              <details class="faq-item">
+                <summary>
+                  <span>Куда приходит обращение из формы поддержки?</span>
+                  <span class="faq-marker" aria-hidden="true"><svg class="icon"><use href="#i-chevron"></use></svg></span>
+                </summary>
+                <p class="faq-answer">Обращение становится тикетом с уникальным номером (например, <strong>SA-20261225-7F3A</strong>) и приходит в канал поддержки нашего <strong>Discord-сервера</strong>. Ответ удобнее всего получить там же — укажите свой Discord-ник в поле «Контакт», если хотите ответ побыстрее.</p>
+              </details>
+
+              <details class="faq-item">
+                <summary>
+                  <span>Как поддержать проект?</span>
+                  <span class="faq-marker" aria-hidden="true"><svg class="icon"><use href="#i-chevron"></use></svg></span>
+                </summary>
+                <p class="faq-answer">Играйте, делитесь сайтом с друзьями, помогайте новичкам в Discord и рассказывайте о сборке. Кнопка <strong>«Поделиться сайтом»</strong> в карточке сообщества — самый быстрый способ.</p>
+              </details>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/img/avatar-96.png" width="96" height="96" alt="" class="footer-emblem">
+        <div>
+          <p class="footer-title">Stone Awakening</p>
+          <p class="footer-copy">© 2026 Stone Awakening · Мир пара, латуни и небесных дирижаблей</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <nav class="footer-nav" aria-label="Навигация в подвале">
+          <a href="#mods">Моды</a>
+          <a href="#launcher">Лаунчер</a>
+          <a href="#news">Новости</a>
+          <a href="#support">Поддержка</a>
+        </nav>
+        <a class="footer-discord" href="https://discord.gg/3p5yQKhKe" target="_blank" rel="noopener noreferrer" data-support-invite>
+          <svg class="icon icon--fill" aria-hidden="true"><use href="#i-discord"></use></svg>Discord<span class="sr-only"> (откроется в новой вкладке)</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- МОДАЛЬНОЕ ОКНО НОВОСТИ -->
+  <div class="modal" id="newsModal" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <button class="modal-close" type="button" data-modal-close aria-label="Закрыть статью">
+        <svg><use href="#i-close"></use></svg>
+      </button>
+      <div class="modal-media"><img id="modalImage" src="" alt=""></div>
+      <div class="modal-content">
+        <div class="news-meta modal-meta">
+          <span id="modalDate" class="news-date"></span><span class="news-sep"></span><span id="modalCategory" class="news-cat"></span>
+          <button class="news-save" id="modalSaveNews" type="button" aria-pressed="false" title="Сохранить статью в аккаунте">
+            <svg class="icon" aria-hidden="true"><use href="#i-bookmark"></use></svg><span id="modalSaveNewsLabel">Сохранить</span>
+          </button>
+        </div>
+        <h2 id="modalTitle" class="modal-title"></h2>
+        <div id="modalBody" class="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО АККАУНТА -->
+  <div class="modal account-modal" id="accountModal" hidden>
+    <div class="modal-backdrop" data-account-close></div>
+    <div class="modal-dialog account-dialog" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle" tabindex="-1">
+      <button class="modal-close" type="button" data-account-close aria-label="Закрыть личный кабинет">
+        <svg><use href="#i-close"></use></svg>
+      </button>
+      <div class="account-content" id="accountContent"></div>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="false"></div>
+
+  <noscript>
+    <div class="noscript">Для отображения списка модов и новостей включите JavaScript в браузере.</div>
+  </noscript>
+</body>
+</html>

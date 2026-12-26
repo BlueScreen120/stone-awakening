@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bluescreen120.github.io/stone-awakening/sitemap.xml
