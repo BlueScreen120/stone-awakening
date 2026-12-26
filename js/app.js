@@ -109,6 +109,20 @@
   /* ---------- Данные: новости ---------- */
   const NEWS = [
     {
+      id: "launcher-site-auth",
+      date: "25.12.2026",
+      category: "Обновление лаунчера",
+      title: "Лаунчер 1.3.0: вход по аккаунту сайта",
+      excerpt: "Теперь для запуска игры используется тот же аккаунт, что и на сайте: зарегистрируйтесь, войдите в лаунчер — и в путь.",
+      image: "assets/img/news_hero1.jpg",
+      imageAlt: "Небесный дирижабль над городом — обновление лаунчера Stone Awakening 1.3.0",
+      body: [
+        "В версии 1.3.0 лаунчер Stone Awakening научился входить по аккаунту сайта. Отдельная регистрация в лаунчере больше не нужна: никнейм и пароль проверяются на сервере аккаунтов Stone Awakening, а сам пароль не сохраняется на компьютере.",
+        "Новичкам достаточно нажать «Создать аккаунт» на экране входа — откроется сайт, где можно зарегистрироваться и сразу вернуться в лаунчер. Подробная инструкция появилась в разделе «Как играть».",
+        "Также в обновлении переработан экран входа, а установщик по-прежнему ставит лаунчер, встроенный сервер обновлений и Java 21 в один клик."
+      ]
+    },
+    {
       id: "optimization",
       date: "25.12.2026",
       category: "Сборка",
@@ -601,7 +615,7 @@
   const navToggle = document.getElementById("navToggle");
   const primaryNav = document.getElementById("primaryNav");
   const navLinks = Array.prototype.slice.call(document.querySelectorAll("[data-nav]"));
-  const sections = ["mods", "launcher", "news", "support"]
+  const sections = ["mods", "launcher", "news", "howto"]
     .map(function (id) { return document.getElementById(id); })
     .filter(Boolean);
 

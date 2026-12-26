@@ -624,24 +624,61 @@
   }
 
   /* ---------- Открытие и закрытие окна аккаунта ---------- */
-  function openAccount() {
+  function clearRegisterHash() {
+    if (window.location.hash !== "#register") return;
+    try {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    } catch (err) {
+      /* если изменить адрес не удалось — просто игнорируем */
+    }
+  }
+
+  function openAccount(focusSelector) {
     if (accountOpen) {
-      renderAccount();
+      renderAccount(focusSelector);
       return;
     }
     lastFocused = document.activeElement;
     accountOpen = true;
-    renderAccount();
+    renderAccount(focusSelector);
     accountModal.hidden = false;
     document.body.classList.add("modal-open");
     accountDialog.scrollTop = 0;
     window.requestAnimationFrame(function () {
+      if (focusSelector && accountContent.querySelector(focusSelector)) return;
       accountDialog.focus({ preventScroll: true });
     });
   }
 
+  function openRegister() {
+    if (currentUser()) {
+      clearRegisterHash();
+      openAccount();
+      return;
+    }
+    authTab = "register";
+    clearRegisterHash();
+    openAccount('form[data-auth-form="register"] [name="username"]');
+  }
+
+  function syncHashRoute() {
+    if (window.location.hash !== "#register") return;
+    if (currentUser()) {
+      clearRegisterHash();
+      return;
+    }
+    if (accountOpen) {
+      authTab = "register";
+      clearRegisterHash();
+      renderAccount('form[data-auth-form="register"] [name="username"]', true);
+      return;
+    }
+    openRegister();
+  }
+
   function closeAccount(options) {
     if (!accountOpen) return;
+    clearRegisterHash();
     accountOpen = false;
     accountModal.hidden = true;
     pendingAction = null;
@@ -993,6 +1030,8 @@
     closeAccount();
   });
 
+  window.addEventListener("hashchange", syncHashRoute);
+
   accountContent.addEventListener("click", function (event) {
     const authTabBtn = event.target.closest("[data-auth-tab]");
     if (authTabBtn) {
@@ -1083,6 +1122,13 @@
   });
 
   document.addEventListener("click", function (event) {
+    const registerLink = event.target.closest("[data-open-register], a[href='#register']");
+    if (registerLink) {
+      event.preventDefault();
+      openRegister();
+      return;
+    }
+
     const favButton = event.target.closest("[data-fav-mod]");
     if (favButton) {
       toggleFavorite(favButton.getAttribute("data-fav-mod") || "");
@@ -1184,6 +1230,7 @@
     syncNewsModal(activeNewsId);
     syncAll();
     restoreSession();
+    syncHashRoute();
   }
 
   if (document.readyState === "loading") {

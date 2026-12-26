@@ -34,7 +34,8 @@
     ".news-featured",
     ".news-item",
     ".feature",
-    ".support-card",
+    ".howto-step",
+    ".howto-cta",
     ".meta-pill",
     ".mods-cta",
     ".showcase-frame",
@@ -289,9 +290,9 @@
     revealList(document.querySelectorAll(".mods-cta"), 0, 0);
     revealList(document.querySelectorAll(".launcher-meta, .launcher-actions, .launcher-note, .launcher-visual"), 80, 320);
     revealList(document.querySelectorAll(".launcher-copy .features .feature"), 70, 280);
-    revealList(document.querySelectorAll(".support-form-card"), 0, 0);
-    revealList(document.querySelectorAll(".support-side > .support-card"), 0, 0);
-    revealList(document.querySelectorAll(".support-faq .faq-item"), 55, 330);
+    revealList(document.querySelectorAll(".howto-steps .howto-step"), 75, 300);
+    revealList(document.querySelectorAll(".howto-cta"), 0, 0);
+    revealList(document.querySelectorAll(".howto-faq .faq-item"), 55, 330);
     revealList(document.querySelectorAll(".site-footer .footer-inner"), 0, 0);
 
     /* динамические списки: моды и новости перерисовываются из app.js */
