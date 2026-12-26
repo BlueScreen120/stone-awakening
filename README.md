@@ -15,6 +15,29 @@
 Установщик лаунчера (`StoneAwakeningLauncher-Setup-1.2.0.exe`, ~1 ГБ) размещён
 в разделе **Releases** этого репозитория и подключён кнопкой «Скачать установщик».
 
+## Аккаунты (API)
+
+Личный кабинет работает через отдельный API: Cloudflare Worker + база D1.
+Исходники API — в папке `cloudflare/` рабочей копии проекта, в публикацию
+GitHub Pages она не входит.
+
+- Адрес API: https://stone-awakening-accounts.bluescreen120.workers.dev
+- Пароли хранятся только в виде PBKDF2-SHA256-хешей (100 000 итераций, случайная соль).
+- В D1 хранятся пользователи, хеши паролей, сессии (только SHA-256-хеши токенов)
+  и данные профиля: избранное, сохранённые статьи, история загрузок.
+- Доступ к API разрешён только с `https://bluescreen120.github.io`
+  и `http://127.0.0.1:8090` (для разработки) — список задаётся в `ALLOWED_ORIGINS`
+  в `cloudflare/wrangler.jsonc`.
+
+Обновление API (нужен Node.js):
+
+```powershell
+cd cloudflare
+npx wrangler deploy
+```
+
+Схема базы лежит в `cloudflare/schema.sql`.
+
 ## Обновление
 
 Сайт статический: GitHub Pages раздаёт его напрямую из ветки `main`.

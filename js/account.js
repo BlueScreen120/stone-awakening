@@ -1,15 +1,16 @@
 /* ============================================================
    Stone Awakening — система аккаунтов
-   Профиль хранится в клиентском хранилище и не требует сервера.
-   Пароль не сохраняется в открытом виде: хранится соль и
-   SHA-256-хеш (Web Crypto в защищённом контексте, иначе —
-   встроенная реализация SHA-256).
+   Профиль хранится на сервере аккаунтов (Cloudflare Workers + D1):
+   вход, избранное, сохранённые статьи и история загрузок доступны
+   с любого устройства после входа. Пароль не хранится в открытом
+   виде: на сервере только соль и PBKDF2-хеш.
    ============================================================ */
 (function () {
   "use strict";
 
-  const USERS_KEY = "sa_accounts_v1";
+  const API_BASE = "https://stone-awakening-accounts.bluescreen120.workers.dev";
   const SESSION_KEY = "sa_session_v1";
+  const LEGACY_USERS_KEY = "sa_accounts_v1";
   const MAX_HISTORY = 30;
   const USERNAME_RE = /^[A-Za-zА-Яа-яЁё0-9_-]{3,20}$/;
 
@@ -32,10 +33,6 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
-  }
-
-  function normalizeLogin(value) {
-    return String(value).trim().toLowerCase().replace(/ё/g, "е");
   }
 
   function getInitial(username) {
@@ -98,191 +95,126 @@
     }, 3600);
   }
 
-  /* ---------- Хранилище ---------- */
+  /* ---------- Сервер аккаунтов (Cloudflare Worker + D1) ---------- */
   let storageOk = true;
+  let sessionToken = null;
+
   try {
     window.localStorage.setItem("__sa_probe", "1");
     window.localStorage.removeItem("__sa_probe");
+    window.localStorage.removeItem(LEGACY_USERS_KEY);
+    const savedToken = window.localStorage.getItem(SESSION_KEY);
+    if (savedToken && /^[a-f0-9]{64}$/i.test(savedToken)) sessionToken = savedToken.toLowerCase();
+    else if (savedToken) window.localStorage.removeItem(SESSION_KEY);
   } catch (err) {
     storageOk = false;
   }
 
-  function emptyStore() {
-    return { version: 1, users: {} };
-  }
-
-  function loadStore() {
-    if (!storageOk) return emptyStore();
-    try {
-      const raw = window.localStorage.getItem(USERS_KEY);
-      if (!raw) return emptyStore();
-      const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== "object" || !parsed.users || typeof parsed.users !== "object") {
-        return emptyStore();
-      }
-      const users = {};
-      Object.keys(parsed.users).forEach(function (key) {
-        const u = parsed.users[key];
-        if (!u || typeof u.username !== "string" || typeof u.salt !== "string" || typeof u.hash !== "string") return;
-        users[key] = {
-          username: u.username,
-          salt: u.salt,
-          hash: u.hash,
-          createdAt: typeof u.createdAt === "string" ? u.createdAt : new Date().toISOString(),
-          favorites: Array.isArray(u.favorites) ? u.favorites.filter(function (x) { return typeof x === "string"; }) : [],
-          savedNews: Array.isArray(u.savedNews) ? u.savedNews.filter(function (x) { return typeof x === "string"; }) : [],
-          downloads: Array.isArray(u.downloads) ? u.downloads.filter(function (d) {
-            return d && typeof d.name === "string" && typeof d.at === "string";
-          }).slice(0, MAX_HISTORY) : []
-        };
-      });
-      return { version: 1, users: users };
-    } catch (err) {
-      return emptyStore();
-    }
-  }
-
-  function loadSession() {
-    if (!storageOk) return null;
-    try {
-      return window.localStorage.getItem(SESSION_KEY);
-    } catch (err) {
-      return null;
-    }
-  }
-
-  let store = loadStore();
-  let sessionKey = loadSession();
-  if (sessionKey && !store.users[sessionKey]) sessionKey = null;
-
-  function persistStore(silent) {
-    if (!storageOk) return false;
-    try {
-      window.localStorage.setItem(USERS_KEY, JSON.stringify(store));
-      return true;
-    } catch (err) {
-      if (!silent) showToast("Не удалось сохранить изменения. Попробуйте ещё раз.", "error");
-      return false;
-    }
-  }
-
-  function saveSession(key) {
-    sessionKey = key;
-    if (!storageOk) return;
-    try {
-      if (key) window.localStorage.setItem(SESSION_KEY, key);
-      else window.localStorage.removeItem(SESSION_KEY);
-    } catch (err) {
-      /* сессия останется только до перезагрузки страницы */
-    }
-  }
+  let accountUser = null;
+  let authEpoch = 0;
+  let writeChain = Promise.resolve();
 
   function currentUser() {
-    return sessionKey && store.users[sessionKey] ? store.users[sessionKey] : null;
+    return accountUser;
   }
 
-  /* ---------- SHA-256: Web Crypto + переносимый fallback ---------- */
-  const encoder = new TextEncoder();
-  const SHA256_K = [
-    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
-    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
-    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
-    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
-    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
-    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
-    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
-  ];
-
-  function rotr(x, n) {
-    return (x >>> n) | (x << (32 - n));
-  }
-
-  function toHex(bytes) {
-    let out = "";
-    for (let i = 0; i < bytes.length; i++) out += bytes[i].toString(16).padStart(2, "0");
-    return out;
-  }
-
-  function sha256Hex(bytes) {
-    const len = bytes.length;
-    const paddedLen = ((len + 9 + 63) >> 6) << 6;
-    const data = new Uint8Array(paddedLen);
-    data.set(bytes);
-    data[len] = 0x80;
-    const view = new DataView(data.buffer);
-    view.setUint32(paddedLen - 8, Math.floor(len / 0x20000000), false);
-    view.setUint32(paddedLen - 4, (len << 3) >>> 0, false);
-
-    const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
-    const w = new Uint32Array(64);
-
-    for (let offset = 0; offset < paddedLen; offset += 64) {
-      for (let i = 0; i < 16; i++) w[i] = view.getUint32(offset + i * 4, false);
-      for (let i = 16; i < 64; i++) {
-        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
-        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
-        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
-      }
-      let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
-      for (let i = 0; i < 64; i++) {
-        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
-        const ch = (e & f) ^ (~e & g);
-        const temp1 = (h + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
-        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
-        const maj = (a & b) ^ (a & c) ^ (b & c);
-        const temp2 = (S0 + maj) >>> 0;
-        h = g; g = f; f = e; e = (d + temp1) >>> 0;
-        d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
-      }
-      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
-      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+  function saveSession(nextToken) {
+    sessionToken = nextToken || null;
+    if (!storageOk) return;
+    try {
+      if (sessionToken) window.localStorage.setItem(SESSION_KEY, sessionToken);
+      else window.localStorage.removeItem(SESSION_KEY);
+    } catch (err) {
+      /* сессия останется активной до перезагрузки страницы */
     }
-    return H.map(function (x) { return x.toString(16).padStart(8, "0"); }).join("");
   }
 
-  function hasWebCrypto() {
-    return !!(window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === "function");
+  function normalizeUser(raw) {
+    raw = raw || {};
+    return {
+      username: typeof raw.username === "string" ? raw.username : "",
+      createdAt: typeof raw.createdAt === "string" ? raw.createdAt : "",
+      favorites: Array.isArray(raw.favorites)
+        ? raw.favorites.filter(function (x) { return typeof x === "string"; })
+        : [],
+      savedNews: Array.isArray(raw.savedNews)
+        ? raw.savedNews.filter(function (x) { return typeof x === "string"; })
+        : [],
+      downloads: Array.isArray(raw.downloads)
+        ? raw.downloads.filter(function (d) { return d && typeof d.name === "string" && typeof d.at === "string"; })
+        : []
+    };
   }
 
-  function defaultHashMode() {
-    return hasWebCrypto() ? "wc" : "js";
-  }
+  async function apiRequest(method, path, body, options) {
+    options = options || {};
+    let token = null;
+    if (options.token) token = options.token;
+    else if (options.auth !== false) token = sessionToken;
 
-  function hashModeOf(user) {
-    return user && typeof user.hash === "string" && user.hash.indexOf("wc:") === 0 ? "wc" : "js";
-  }
+    const headers = { "Content-Type": "application/json" };
+    if (token) headers.Authorization = "Bearer " + token;
 
-  async function hashPassword(password, salt, mode) {
-    const data = encoder.encode(salt + ":" + password);
-    if (mode === "wc") {
-      if (!hasWebCrypto()) throw new Error("Web Crypto is unavailable");
-      const digest = await window.crypto.subtle.digest("SHA-256", data);
-      return "wc:" + toHex(new Uint8Array(digest));
+    const init = { method: method, headers: headers, cache: "no-store" };
+    if (body !== undefined) init.body = JSON.stringify(body);
+
+    let response;
+    try {
+      response = await fetch(API_BASE + path, init);
+    } catch (err) {
+      const networkError = new Error("Нет связи с сервером аккаунтов. Проверьте подключение к интернету и попробуйте ещё раз.");
+      networkError.code = "NETWORK";
+      networkError.status = 0;
+      throw networkError;
     }
-    return "js:" + sha256Hex(data);
-  }
 
-  function makeSalt() {
-    const bytes = new Uint8Array(16);
-    if (window.crypto && typeof window.crypto.getRandomValues === "function") {
-      window.crypto.getRandomValues(bytes);
-    } else {
-      for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    let data = null;
+    const text = await response.text();
+    if (text) {
+      try { data = JSON.parse(text); } catch (err) { data = null; }
     }
-    return toHex(bytes);
+
+    if (response.ok) return data || {};
+
+    const apiError = new Error((data && data.message) || "Не удалось выполнить действие. Попробуйте ещё раз.");
+    apiError.code = (data && data.error) || "HTTP_" + response.status;
+    apiError.status = response.status;
+    throw apiError;
   }
 
-  function safeEqual(a, b) {
-    if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
-    let diff = 0;
-    for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-    return diff === 0;
+  function queueProfileWrite() {
+    const user = accountUser;
+    if (!user) return;
+    const payload = {
+      favorites: user.favorites.slice(),
+      savedNews: user.savedNews.slice(),
+      downloads: user.downloads.slice()
+    };
+    const epoch = authEpoch;
+    writeChain = writeChain.then(function () {
+      if (!accountUser || epoch !== authEpoch) return;
+      return apiRequest("PATCH", "/api/me", payload, { auth: true }).then(function () {}, function (err) {
+        if (epoch !== authEpoch) return;
+        if (err && err.status === 401) {
+          expireSession();
+        } else {
+          showToast(err && err.message ? err.message : "Не удалось сохранить изменения. Попробуйте ещё раз.", "error");
+        }
+      });
+    });
   }
 
-  async function verifyPassword(user, password) {
-    const digest = await hashPassword(password, user.salt, hashModeOf(user));
-    return safeEqual(digest, user.hash);
+  function expireSession() {
+    authEpoch += 1;
+    accountUser = null;
+    saveSession(null);
+    pendingAction = null;
+    authTab = "login";
+    profileTab = "favorites";
+    renderHeaderAccount();
+    syncAll();
+    if (accountOpen) renderAccount('[data-auth-tab="login"]', true);
+    showToast("Сессия истекла. Войдите снова.", "info");
   }
 
   /* ---------- Состояние интерфейса ---------- */
@@ -364,7 +296,7 @@
     return (
       '<div class="account-context account-context--warn">' +
         '<svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>' +
-        "<p>Не удалось получить доступ к хранилищу данных: аккаунт может не сохраниться после перезагрузки страницы.</p>" +
+        "<p>Не удалось сохранить сессию: после перезагрузки страницы потребуется войти снова.</p>" +
       "</div>"
     );
   }
@@ -373,7 +305,7 @@
     return (
       '<div class="account-storage-note">' +
         '<svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>' +
-        "<p><strong>Аккаунт надёжно защищён.</strong> Пароль хранится только в виде криптографического хеша, а избранное, сохранённые статьи и история загрузок — в вашем профиле и не передаются третьим лицам.</p>" +
+        "<p><strong>Аккаунт надёжно защищён.</strong> Пароль хранится только в виде криптографического хеша, а избранное, сохранённые статьи и история загрузок доступны после входа с любого устройства.</p>" +
       "</div>"
     );
   }
@@ -728,23 +660,24 @@
   }
 
   /* ---------- Действия с аккаунтом ---------- */
-  function finishAuth(user, mode, extraToast) {
-    const userKey = normalizeLogin(user.username);
-    saveSession(userKey);
+  function finishAuth(token, user, mode, extraToast) {
+    authEpoch += 1;
+    saveSession(token);
+    accountUser = normalizeUser(user);
 
     let pendingToast = extraToast || null;
     if (pendingAction) {
       const action = pendingAction;
       pendingAction = null;
       if (action.type === "favorite" && window.SA.MODS.some(function (m) { return m.name === action.name; })) {
-        if (user.favorites.indexOf(action.name) === -1) user.favorites.unshift(action.name);
+        if (accountUser.favorites.indexOf(action.name) === -1) accountUser.favorites.unshift(action.name);
         pendingToast = "Мод «" + action.name + "» добавлен в избранное.";
       } else if (action.type === "news" && window.SA.NEWS.some(function (n) { return n.id === action.id; })) {
-        if (user.savedNews.indexOf(action.id) === -1) user.savedNews.unshift(action.id);
+        if (accountUser.savedNews.indexOf(action.id) === -1) accountUser.savedNews.unshift(action.id);
         const item = window.SA.NEWS.find(function (n) { return n.id === action.id; });
         pendingToast = item ? "Статья «" + item.title + "» сохранена." : "Статья сохранена.";
       }
-      persistStore(true);
+      queueProfileWrite();
     }
 
     authTab = "login";
@@ -752,7 +685,7 @@
     renderHeaderAccount();
     syncAll();
     renderAccount('[data-profile-tab="favorites"]', true);
-    showToast(mode === "register" ? "Аккаунт создан. Добро пожаловать!" : "Вы вошли как " + user.username, "success");
+    showToast(mode === "register" ? "Аккаунт создан. Добро пожаловать!" : "Вы вошли как " + accountUser.username, "success");
     if (pendingToast) showToast(pendingToast, "success");
   }
 
@@ -821,59 +754,35 @@
       }
     }
 
-    const key = normalizeLogin(usernameRaw);
     setFormBusy(form, true);
 
     try {
       if (mode === "login") {
-        const user = store.users[key];
-        if (!user) {
-          setFormBusy(form, false);
-          showFormError(form, "Аккаунт с таким никнеймом не найден. Проверьте раскладку или зарегистрируйтесь.", "username");
-          return;
-        }
-        const ok = await verifyPassword(user, password);
-        if (!ok) {
-          setFormBusy(form, false);
-          showFormError(form, "Неверный пароль. Попробуйте ещё раз.", "password");
-          return;
-        }
-        finishAuth(user, "login");
+        const data = await apiRequest("POST", "/api/login", { username: usernameRaw, password: password }, { auth: false });
+        finishAuth(data.token, data.user, "login");
       } else {
-        if (store.users[key]) {
-          setFormBusy(form, false);
-          showFormError(form, "Этот никнейм уже зарегистрирован. Войдите или выберите другой.", "username");
-          return;
-        }
-        const salt = makeSalt();
-        const hash = await hashPassword(password, salt, defaultHashMode());
-        const newUser = {
-          username: usernameRaw,
-          salt: salt,
-          hash: hash,
-          createdAt: new Date().toISOString(),
-          favorites: [],
-          savedNews: [],
-          downloads: []
-        };
-        store.users[key] = newUser;
-        if (!persistStore(true)) {
-          delete store.users[key];
-          setFormBusy(form, false);
-          showFormError(form, storageOk
-            ? "Не удалось сохранить аккаунт: недостаточно свободного места для данных профиля."
-            : "Не удалось сохранить аккаунт: доступ к хранилищу данных ограничен. Разрешите сохранение данных для сайта и попробуйте снова.", null);
-          return;
-        }
-        finishAuth(newUser, "register");
+        const data = await apiRequest("POST", "/api/register", { username: usernameRaw, password: password }, { auth: false });
+        finishAuth(data.token, data.user, "register");
       }
     } catch (err) {
+      const message = err && err.message ? err.message : "Не удалось выполнить действие. Попробуйте ещё раз.";
+      const code = err && err.code;
+      if (code === "USER_NOT_FOUND" || code === "USERNAME_TAKEN" || code === "INVALID_USERNAME") {
+        showFormError(form, message, "username");
+      } else if (code === "WRONG_PASSWORD" || code === "WEAK_PASSWORD" || code === "LONG_PASSWORD") {
+        showFormError(form, message, "password");
+      } else {
+        showFormError(form, message, null);
+      }
+    } finally {
       setFormBusy(form, false);
-      showFormError(form, "Не удалось выполнить действие. Обновите страницу и попробуйте снова.", null);
     }
   }
 
   function handleLogout() {
+    const token = sessionToken;
+    authEpoch += 1;
+    accountUser = null;
     saveSession(null);
     pendingAction = null;
     authTab = "login";
@@ -882,6 +791,9 @@
     syncAll();
     renderAccount('[data-auth-tab="login"]', true);
     showToast("Вы вышли из аккаунта.", "info");
+    if (token) {
+      apiRequest("POST", "/api/logout", {}, { token: token }).catch(function () {});
+    }
   }
 
   async function handleChangePassword(form) {
@@ -914,22 +826,7 @@
 
     setFormBusy(form, true);
     try {
-      const ok = await verifyPassword(user, current);
-      if (!ok) {
-        setFormBusy(form, false);
-        showFormError(form, "Текущий пароль указан неверно.", "current");
-        return;
-      }
-      if (password === current) {
-        setFormBusy(form, false);
-        showFormError(form, "Новый пароль должен отличаться от текущего.", "password");
-        return;
-      }
-      const salt = makeSalt();
-      const hash = await hashPassword(password, salt, hashModeOf(user));
-      user.salt = salt;
-      user.hash = hash;
-      persistStore();
+      await apiRequest("POST", "/api/change-password", { currentPassword: current, newPassword: password }, { auth: true });
       form.reset();
       setFormBusy(form, false);
       showToast("Пароль изменён.", "success");
@@ -937,7 +834,19 @@
       if (currentField) currentField.focus();
     } catch (err) {
       setFormBusy(form, false);
-      showFormError(form, "Не удалось сменить пароль. Попробуйте ещё раз.", null);
+      if (err && err.code === "WRONG_PASSWORD") {
+        showFormError(form, err.message, "current");
+        return;
+      }
+      if (err && (err.code === "WEAK_PASSWORD" || err.code === "SAME_PASSWORD" || err.code === "LONG_PASSWORD")) {
+        showFormError(form, err.message, "password");
+        return;
+      }
+      if (err && err.code === "UNAUTHORIZED") {
+        expireSession();
+        return;
+      }
+      showFormError(form, err && err.message ? err.message : "Не удалось сменить пароль. Попробуйте ещё раз.", null);
     }
   }
 
@@ -955,14 +864,9 @@
 
     setFormBusy(form, true);
     try {
-      const ok = await verifyPassword(user, password);
-      if (!ok) {
-        setFormBusy(form, false);
-        showFormError(form, "Неверный пароль. Аккаунт не удалён.", "password");
-        return;
-      }
-      delete store.users[sessionKey];
-      persistStore();
+      await apiRequest("POST", "/api/delete-account", { password: password }, { auth: true });
+      authEpoch += 1;
+      accountUser = null;
       saveSession(null);
       pendingAction = null;
       authTab = "login";
@@ -973,7 +877,15 @@
       showToast("Аккаунт удалён.", "info");
     } catch (err) {
       setFormBusy(form, false);
-      showFormError(form, "Не удалось удалить аккаунт. Попробуйте ещё раз.", null);
+      if (err && err.code === "WRONG_PASSWORD") {
+        showFormError(form, err.message, "password");
+        return;
+      }
+      if (err && err.code === "UNAUTHORIZED") {
+        expireSession();
+        return;
+      }
+      showFormError(form, err && err.message ? err.message : "Не удалось удалить аккаунт. Попробуйте ещё раз.", null);
     }
   }
 
@@ -993,7 +905,7 @@
       user.favorites.splice(index, 1);
       showToast("Мод «" + name + "» убран из избранного.", "info");
     }
-    persistStore();
+    queueProfileWrite();
     syncFavButtons();
   }
 
@@ -1003,7 +915,7 @@
     const index = user.favorites.indexOf(name);
     if (index === -1) return;
     user.favorites.splice(index, 1);
-    persistStore();
+    queueProfileWrite();
     syncFavButtons();
     renderAccount('[data-profile-tab="favorites"]');
     showToast("Мод «" + name + "» убран из избранного.", "info");
@@ -1024,7 +936,7 @@
       user.savedNews.splice(index, 1);
       showToast("Статья убрана из сохранённых.", "info");
     }
-    persistStore();
+    queueProfileWrite();
     if (window.SA && typeof window.SA.refreshNews === "function") window.SA.refreshNews();
     syncNewsModal(id);
   }
@@ -1035,7 +947,7 @@
     const index = user.savedNews.indexOf(id);
     if (index === -1) return;
     user.savedNews.splice(index, 1);
-    persistStore();
+    queueProfileWrite();
     if (window.SA && typeof window.SA.refreshNews === "function") window.SA.refreshNews();
     syncNewsModal(activeNewsId);
     renderAccount('[data-profile-tab="favorites"]');
@@ -1058,7 +970,7 @@
     }
     user.downloads.unshift({ name: String(name).slice(0, 120), at: new Date().toISOString() });
     if (user.downloads.length > MAX_HISTORY) user.downloads.length = MAX_HISTORY;
-    persistStore();
+    queueProfileWrite();
     const stat = accountContent.querySelector('[data-stat="downloads"]');
     if (stat) stat.textContent = String(user.downloads.length);
     const tabCount = accountContent.querySelector('[data-profile-tab="downloads"] .account-tab-count');
@@ -1133,7 +1045,7 @@
       const user = currentUser();
       if (!user || !user.downloads.length) return;
       user.downloads = [];
-      persistStore();
+      queueProfileWrite();
       renderAccount('[data-profile-tab="downloads"]');
       showToast("История загрузок очищена.", "info");
     }
@@ -1225,33 +1137,53 @@
 
   /* ---------- Инициализация ---------- */
   function pruneUserData() {
-    if (!window.SA) return;
+    if (!window.SA || !accountUser) return;
     let changed = false;
-    Object.keys(store.users).forEach(function (key) {
-      const user = store.users[key];
-      const validFavs = user.favorites.filter(function (name) {
-        return window.SA.MODS.some(function (m) { return m.name === name; });
-      });
-      if (validFavs.length !== user.favorites.length) {
-        user.favorites = validFavs;
-        changed = true;
-      }
-      const validNews = user.savedNews.filter(function (id) {
-        return window.SA.NEWS.some(function (n) { return n.id === id; });
-      });
-      if (validNews.length !== user.savedNews.length) {
-        user.savedNews = validNews;
-        changed = true;
-      }
+    const validFavs = accountUser.favorites.filter(function (name) {
+      return window.SA.MODS.some(function (m) { return m.name === name; });
     });
-    if (changed) persistStore(true);
+    if (validFavs.length !== accountUser.favorites.length) {
+      accountUser.favorites = validFavs;
+      changed = true;
+    }
+    const validNews = accountUser.savedNews.filter(function (id) {
+      return window.SA.NEWS.some(function (n) { return n.id === id; });
+    });
+    if (validNews.length !== accountUser.savedNews.length) {
+      accountUser.savedNews = validNews;
+      changed = true;
+    }
+    if (changed) queueProfileWrite();
+  }
+
+  function restoreSession() {
+    if (!sessionToken) return;
+    const epoch = authEpoch;
+    apiRequest("GET", "/api/me", undefined, { auth: true }).then(function (data) {
+      if (epoch !== authEpoch || !sessionToken) return;
+      if (!data || !data.user) {
+        expireSession();
+        return;
+      }
+      accountUser = normalizeUser(data.user);
+      pruneUserData();
+      renderHeaderAccount();
+      syncAll();
+      if (accountOpen) renderAccount(null, false);
+    }, function (err) {
+      if (epoch !== authEpoch) return;
+      if (err && err.status === 401) {
+        expireSession();
+      }
+      /* При сетевой ошибке токен сохраняется: сессия восстановится при следующей загрузке. */
+    });
   }
 
   function initAccount() {
-    pruneUserData();
     renderHeaderAccount();
     syncNewsModal(activeNewsId);
     syncAll();
+    restoreSession();
   }
 
   if (document.readyState === "loading") {
