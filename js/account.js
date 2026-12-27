@@ -268,7 +268,7 @@
       '<form class="account-form" data-auth-form="login" novalidate>' +
         '<label class="field">' +
           '<span class="field-label">Никнейм</span>' +
-          '<input type="text" name="username" autocomplete="username" maxlength="20" placeholder="Например, Steampunk_Engineer" autocapitalize="off" spellcheck="false" required>' +
+          '<input type="text" name="username" autocomplete="username" maxlength="20" placeholder="Например, Steve_Builder" autocapitalize="off" spellcheck="false" required>' +
         "</label>" +
         '<label class="field">' +
           '<span class="field-label">Пароль</span>' +
