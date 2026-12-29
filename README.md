@@ -28,7 +28,6 @@
 - `js/effects.js` — визуальные эффекты;
 - `assets/` — изображения, шрифты, иконки;
 - `robots.txt`, `sitemap.xml` — для поисковых систем;
-- `google9cbed1a21073cd8f.html` — подтверждение прав на сайт для Google;
 - `.nojekyll` — отключает сборку через Jekyll на GitHub Pages.
 
 ## Установщик лаунчера
@@ -51,6 +50,7 @@
 
 - Адрес API: https://stone-awakening-accounts.bluescreen120.workers.dev
 - Этот же аккаунт используется для входа в лаунчер: лаунчер отправляет никнейм и пароль на `POST /api/login`, пароль не сохраняется локально.
+- Никнейм — как в Minecraft и лаунчере: 3–16 символов, только латиница, цифры и `_` (сайт и API проверяют одно и то же правило).
 - Пароли хранятся только в виде PBKDF2-SHA256-хешей (100 000 итераций, случайная соль).
 - В D1 хранятся пользователи, хеши паролей, сессии (только SHA-256-хеши токенов) и история загрузок.
 - Доступ к API разрешён только с `https://honkytonko.github.io` и `http://127.0.0.1:8090` / `http://localhost:8090` (для разработки) — список задаётся в `ALLOWED_ORIGINS`.
@@ -65,5 +65,4 @@
 |---|---|
 | [`HonkyTonko/stone-awakening`](https://github.com/HonkyTonko/stone-awakening) | этот репозиторий — только сайт (GitHub Pages) |
 | [`HonkyTonko/stone-awakening-launcher`](https://github.com/HonkyTonko/stone-awakening-launcher) | исходники, релизы и установщики лаунчера |
-| [`HonkyTonko/stone-awakening-updates`](https://github.com/HonkyTonko/stone-awakening-updates) | файлы для лаунчера: `server-files/`, `manifest.json`, `launcher-release.json` |
-| [`HonkyTonko/stone-awakening-game`](https://github.com/HonkyTonko/stone-awakening-game) | файлы игры и официальные моды (`mods.txt`, `Minecraft/mods/`) |
+| [`HonkyTonko/stone-awakening-updates`](https://github.com/HonkyTonko/stone-awakening-updates) | файлы для лаунчера и официальные моды: `server-files/mods/`, `manifest.json`, `launcher-release.json` |

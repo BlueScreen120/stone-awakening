@@ -12,7 +12,8 @@
   const SESSION_KEY = "sa_session_v1";
   const LEGACY_USERS_KEY = "sa_accounts_v1";
   const MAX_HISTORY = 30;
-  const USERNAME_RE = /^[A-Za-zА-Яа-яЁё0-9_-]{3,20}$/;
+  // Тот же формат ника, что в лаунчере и Minecraft: латиница, цифры и «_», 3–16 символов.
+  const USERNAME_RE = /^[A-Za-z0-9_]{3,16}$/;
 
   const accountModal = document.getElementById("accountModal");
   const accountDialog = accountModal ? accountModal.querySelector(".account-dialog") : null;
@@ -268,7 +269,7 @@
       '<form class="account-form" data-auth-form="login" novalidate>' +
         '<label class="field">' +
           '<span class="field-label">Никнейм</span>' +
-          '<input type="text" name="username" autocomplete="username" maxlength="20" placeholder="Например, Steve_Builder" autocapitalize="off" spellcheck="false" required>' +
+          '<input type="text" name="username" autocomplete="username" maxlength="16" placeholder="Например, Steve_Builder" autocapitalize="off" spellcheck="false" required>' +
         "</label>" +
         '<label class="field">' +
           '<span class="field-label">Пароль</span>' +
@@ -288,7 +289,7 @@
       '<form class="account-form" data-auth-form="register" novalidate>' +
         '<label class="field">' +
           '<span class="field-label">Никнейм</span>' +
-          '<input type="text" name="username" autocomplete="username" maxlength="20" placeholder="3–20 символов: буквы, цифры, «_», «-»" autocapitalize="off" spellcheck="false" required>' +
+          '<input type="text" name="username" autocomplete="username" maxlength="16" placeholder="3–16 символов: латиница, цифры, «_»" autocapitalize="off" spellcheck="false" required>' +
         "</label>" +
         '<div class="form-row">' +
           '<label class="field">' +
@@ -595,7 +596,7 @@
       return;
     }
     if (!USERNAME_RE.test(usernameRaw)) {
-      showFormError(form, "Никнейм: от 3 до 20 символов — буквы, цифры, «_» или «-».", "username");
+      showFormError(form, "Никнейм: от 3 до 16 символов — латиница, цифры и «_».", "username");
       return;
     }
     if (!password) {
