@@ -10,11 +10,13 @@
 - `index.html` — единственная страница сайта;
 - `css/`, `js/`, `assets/` — стили, скрипты, шрифты и изображения;
   `js/mods.js` — загрузка модов с GitHub и сборка ZIP в браузере;
+  `js/installer.js` — кнопки «Скачать установщик»: через GitHub API подставляют ссылку на последний релиз репозитория [`HonkyTonko/stone-awakening-launcher`](https://github.com/HonkyTonko/stone-awakening-launcher/releases/latest) (версия и размер в кнопках тоже обновляются автоматически, запасная ссылка — страница последнего релиза);
 - `downloads/` — локальные копии старых установщиков (в публикацию не входят — установщик раздаётся из GitHub Releases; моды здесь не хранятся);
 - `robots.txt`, `sitemap.xml` — для поисковых систем.
 
-Установщик лаунчера (`StoneAwakeningLauncher-Setup-1.6.0.exe`, ~186,3 МБ) размещён
-в разделе **Releases** этого репозитория и подключён кнопкой «Скачать установщик».
+Установщик лаунчера раздаётся из раздела **Releases** репозитория лаунчера
+[`HonkyTonko/stone-awakening-launcher`](https://github.com/HonkyTonko/stone-awakening-launcher/releases/latest)
+и подключён кнопкой «Скачать установщик».
 Это лёгкий установщик: лаунчер ставится в `%APPDATA%\.awakening`, а Minecraft 1.21.1
 с модами и ресурсы докачиваются при первом нажатии «Играть» в
 `%APPDATA%\.awakening\versions\Stone Awakening` и `%APPDATA%\.awakening\assets`.
@@ -71,7 +73,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\02_Site\build-game-hosting
 Исходники API — в папке `cloudflare/` рабочей копии проекта, в публикацию
 GitHub Pages она не входит.
 
-- Адрес API: https://stone-awakening-accounts.honkytonko.workers.dev
+- Адрес API: https://stone-awakening-accounts.bluescreen120.workers.dev
 - Этот же аккаунт используется для входа в лаунчер: лаунчер отправляет никнейм
   и пароль на `POST /api/login`, пароль не сохраняется локально.
 - Пароли хранятся только в виде PBKDF2-SHA256-хешей (100 000 итераций, случайная соль).

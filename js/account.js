@@ -8,7 +8,7 @@
 (function () {
   "use strict";
 
-  const API_BASE = "https://stone-awakening-accounts.honkytonko.workers.dev";
+  const API_BASE = "https://stone-awakening-accounts.bluescreen120.workers.dev";
   const SESSION_KEY = "sa_session_v1";
   const LEGACY_USERS_KEY = "sa_accounts_v1";
   const MAX_HISTORY = 30;
