@@ -1,15 +1,14 @@
 /* ============================================================
    Stone Awakening — загрузка актуальных модов с GitHub
-   Сайт читает тот же список mods.txt, что и лаунчер
-   (Game-hosting), проверяет размер и SHA-256 каждого .jar
-   и собирает ZIP прямо в браузере. При обновлении модов
+   Сайт читает manifest.json репозитория stone-awakening-updates
+   (папка server-files/mods), проверяет размер и SHA-256 каждого
+   .jar и собирает ZIP прямо в браузере. При обновлении модов
    на GitHub сайт отдаёт новые версии без пересборки.
    ============================================================ */
 (function () {
   "use strict";
 
-  const MANIFEST_URL = "https://honkytonko.github.io/stone-awakening-game/mods.txt";
-  const MODS_BASE_URL = "https://honkytonko.github.io/stone-awakening-game/Minecraft/mods/";
+  const MANIFEST_URL = "https://raw.githubusercontent.com/HonkyTonko/stone-awakening-updates/main/manifest.json";
   const ZIP_FILENAME = "stone-awakening-mods.zip";
   const ZIP_DOWNLOAD_NAME = "Архив официальных модов (ZIP)";
   const MAX_MANIFEST_BYTES = 1024 * 1024;
@@ -17,7 +16,8 @@
   const MAX_MOD_SIZE = 512 * 1024 * 1024;
   const MANIFEST_TIMEOUT = 15000;
   const MOD_TIMEOUT = 120000;
-  const MANIFEST_LINE = /^([0-9a-fA-F]{64}) ([0-9]{1,12}) (.+)$/;
+  const SHA256_HEX = /^[0-9a-fA-F]{64}$/;
+  const MOD_PATH = /^mods\/([^/]+)$/;
   const SAFE_NAME = /^[^\\/:*?"<>|\x00-\x1F]+$/;
 
   const button = document.getElementById("downloadModsBtn");
@@ -166,7 +166,7 @@
     return bytes;
   }
 
-  /* ---------- Список модов (формат как в ModUpdater лаунчера) ---------- */
+  /* ---------- Список модов из manifest.json (server-files/mods) ---------- */
   function isSafeName(name) {
     if (!name || name.length <= 4 || name.length > 200) return false;
     if (!SAFE_NAME.test(name) || name.toLowerCase().slice(-4) !== ".jar") return false;
@@ -174,26 +174,38 @@
   }
 
   function parseManifest(text) {
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch (err) {
+      throw new Error("Список модов на GitHub повреждён. Попробуйте позже.");
+    }
+    const files = data && Array.isArray(data.files) ? data.files : null;
+    if (!files) throw new Error("Список модов на GitHub повреждён. Попробуйте позже.");
+
     const entries = [];
     const seen = new Set();
-    const lines = text.split(/\r\n|\r|\n/);
 
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i].trim();
-      if (!line) continue;
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      if (!file || typeof file.path !== "string") {
+        throw new Error("Список модов на GitHub содержит некорректную запись. Попробуйте позже.");
+      }
+      const pathMatch = MOD_PATH.exec(file.path);
+      if (!pathMatch) continue; // не из папки mods/
 
-      const match = MANIFEST_LINE.exec(line);
-      if (!match) throw new Error("Список модов на GitHub повреждён. Попробуйте позже.");
+      const name = pathMatch[1];
+      if (name.toLowerCase().slice(-4) !== ".jar") continue; // в папке могут лежать не только моды
 
-      const sha256 = match[1].toLowerCase();
-      const size = Number(match[2]);
-      const name = match[3];
-      if (!isSafeName(name) || !Number.isFinite(size) || size < 0 || size > MAX_MOD_SIZE) {
+      const sha256 = typeof file.sha256 === "string" ? file.sha256.toLowerCase() : "";
+      const size = Number(file.size);
+      const url = typeof file.url === "string" ? file.url : "";
+      if (!isSafeName(name) || !SHA256_HEX.test(sha256) || !Number.isFinite(size) || size < 0 || size > MAX_MOD_SIZE || !/^https:\/\//i.test(url)) {
         throw new Error("Список модов на GitHub содержит некорректную запись. Попробуйте позже.");
       }
       if (seen.has(name)) throw new Error("В списке модов на GitHub есть повторяющийся файл. Попробуйте позже.");
       seen.add(name);
-      entries.push({ name: name, sha256: sha256, size: size });
+      entries.push({ name: name, url: url, sha256: sha256, size: size });
       if (entries.length > MAX_MODS) {
         throw new Error("В списке модов на GitHub слишком много файлов. Попробуйте позже.");
       }
@@ -321,7 +333,7 @@
 
   /* ---------- Скачивание и проверка мода ---------- */
   async function downloadMod(entry) {
-    const url = MODS_BASE_URL + encodeURIComponent(entry.name) + "?v=" + entry.sha256.slice(0, 12);
+    const url = entry.url;
     let response;
     try {
       response = await fetchWithTimeout(url, {
@@ -488,7 +500,7 @@
 
       setStatus(
         "Готово: архив с " + files.length + " " + plural(files.length, "модом", "модами", "модами") +
-        " собран из актуального списка GitHub — загрузка началась.",
+        " собран из репозитория stone-awakening-updates — загрузка началась.",
         "success"
       );
     } catch (err) {
@@ -506,7 +518,7 @@
     defaultButtonHtml = button.innerHTML;
     button.addEventListener("click", handleDownload);
 
-    // Тихо обновляем счётчики модов в текстах страницы по живому mods.txt.
+    // Тихо обновляем счётчики модов в текстах страницы по живому manifest.json.
     loadManifest().then(function (entries) {
       updateModsCount(entries.length);
     }, function () {
