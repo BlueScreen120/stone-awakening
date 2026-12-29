@@ -2,7 +2,7 @@
 
 Сайт лаунчера и сборки Minecraft **Stone Awakening** (NeoForge 1.21.1) в светлой кремово-зелёной теме «Beach» — в тон лаунчеру 1.6.0.
 
-- Публичный адрес: https://bluescreen120.github.io/stone-awakening/
+- Публичный адрес: https://honkytonko.github.io/stone-awakening/
 - Лаунчер, новости, раздел «Как играть», загрузка актуальных модов с GitHub и личный кабинет.
 
 ## Структура
@@ -36,7 +36,7 @@
 ## Обновление модов
 
 Официальные моды и список `mods.txt` лежат в отдельном репозитории GitHub Pages
-`BlueScreen120/stone-awakening-game` (локальная папка `03_GitHub_Pages\Game-hosting`). Чтобы выпустить
+`HonkyTonko/stone-awakening-game` (локальная папка `03_GitHub_Pages\Game-hosting`). Чтобы выпустить
 обновление модов после 1.5.0, пересобирать лаунчер не нужно:
 
 1. Замените или добавьте `.jar` в `01_Launcher\LaunchServer\updates\Minecraft\mods`.
@@ -54,7 +54,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\02_Site\build-game-hosting
 ## Загрузка модов на сайте
 
 Кнопка **«Скачать моды»** на главной странице собирает архив прямо в браузере:
-`js/mods.js` читает живой список `https://bluescreen120.github.io/stone-awakening-game/mods.txt`
+`js/mods.js` читает живой список `https://honkytonko.github.io/stone-awakening-game/mods.txt`
 (тот же, что использует лаунчер), скачивает каждый `.jar` из `Minecraft/mods/`, проверяет
 размер и SHA-256 и только после успешной проверки всех файлов отдаёт
 `stone-awakening-mods.zip` (файлы лежат в корне архива). Если список или какой-либо мод
@@ -71,7 +71,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\02_Site\build-game-hosting
 Исходники API — в папке `cloudflare/` рабочей копии проекта, в публикацию
 GitHub Pages она не входит.
 
-- Адрес API: https://stone-awakening-accounts.bluescreen120.workers.dev
+- Адрес API: https://stone-awakening-accounts.honkytonko.workers.dev
 - Этот же аккаунт используется для входа в лаунчер: лаунчер отправляет никнейм
   и пароль на `POST /api/login`, пароль не сохраняется локально.
 - Пароли хранятся только в виде PBKDF2-SHA256-хешей (100 000 итераций, случайная соль).
@@ -79,7 +79,7 @@ GitHub Pages она не входит.
   и данные профиля: история загрузок. Поля избранного (`favorites`) и сохранённых
   статей (`savedNews`) сохранены в API для совместимости со старыми профилями,
   но сайт их больше не показывает и не изменяет.
-- Доступ к API разрешён только с `https://bluescreen120.github.io`
+- Доступ к API разрешён только с `https://honkytonko.github.io`
   и `http://127.0.0.1:8090` (для разработки) — список задаётся в `ALLOWED_ORIGINS`
   в `cloudflare/wrangler.jsonc`.
 

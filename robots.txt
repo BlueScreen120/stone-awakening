@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://bluescreen120.github.io/stone-awakening/sitemap.xml
+Sitemap: https://honkytonko.github.io/stone-awakening/sitemap.xml

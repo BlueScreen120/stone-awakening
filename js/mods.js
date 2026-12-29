@@ -8,8 +8,8 @@
 (function () {
   "use strict";
 
-  const MANIFEST_URL = "https://bluescreen120.github.io/stone-awakening-game/mods.txt";
-  const MODS_BASE_URL = "https://bluescreen120.github.io/stone-awakening-game/Minecraft/mods/";
+  const MANIFEST_URL = "https://honkytonko.github.io/stone-awakening-game/mods.txt";
+  const MODS_BASE_URL = "https://honkytonko.github.io/stone-awakening-game/Minecraft/mods/";
   const ZIP_FILENAME = "stone-awakening-mods.zip";
   const ZIP_DOWNLOAD_NAME = "Архив официальных модов (ZIP)";
   const MAX_MANIFEST_BYTES = 1024 * 1024;
