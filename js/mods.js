@@ -94,13 +94,6 @@
     button.innerHTML = defaultButtonHtml;
   }
 
-  function updateModsCount(count) {
-    if (!count || count < 1) return;
-    document.querySelectorAll("[data-mods-count]").forEach(function (el) {
-      el.textContent = String(count);
-    });
-  }
-
   /* ---------- Сеть ---------- */
   function fetchWithTimeout(url, options, timeoutMs) {
     const controller = typeof AbortController === "function" ? new AbortController() : null;
@@ -483,7 +476,6 @@
     try {
       setButtonLoading("Получение списка…", "GitHub");
       const entries = await loadManifest();
-      updateModsCount(entries.length);
 
       const files = [];
       for (let i = 0; i < entries.length; i++) {
@@ -517,13 +509,6 @@
     if (!button) return;
     defaultButtonHtml = button.innerHTML;
     button.addEventListener("click", handleDownload);
-
-    // Тихо обновляем счётчики модов в текстах страницы по живому manifest.json.
-    loadManifest().then(function (entries) {
-      updateModsCount(entries.length);
-    }, function () {
-      /* GitHub недоступен — остаются значения по умолчанию из разметки */
-    });
   }
 
   if (document.readyState === "loading") {

@@ -40,7 +40,7 @@
 ## Загрузка модов на сайте
 
 Кнопка **«Скачать моды»** собирает архив прямо в браузере: `js/mods.js` читает
-`manifest.json` репозитория [`HonkyTonko/stone-awakening-updates`](https://github.com/HonkyTonko/stone-awakening-updates/blob/main/manifest.json), берёт из него записи `mods/*.jar` (папка [`server-files/mods`](https://github.com/HonkyTonko/stone-awakening-updates/tree/main/server-files/mods)), скачивает каждый `.jar` по ссылке из манифеста, проверяет размер и SHA-256 и только после успешной проверки всех файлов отдаёт `stone-awakening-mods.zip` (файлы лежат в корне архива). Если список или какой-либо мод недоступен либо не прошёл проверку, архив не скачивается и показывается ошибка. Счётчики «N модов» на странице также обновляются по манифесту при загрузке.
+`manifest.json` репозитория [`HonkyTonko/stone-awakening-updates`](https://github.com/HonkyTonko/stone-awakening-updates/blob/main/manifest.json), берёт из него записи `mods/*.jar` (папка [`server-files/mods`](https://github.com/HonkyTonko/stone-awakening-updates/tree/main/server-files/mods)), скачивает каждый `.jar` по ссылке из манифеста, проверяет размер и SHA-256 и только после успешной проверки всех файлов отдаёт `stone-awakening-mods.zip` (файлы лежат в корне архива). Если список или какой-либо мод недоступен либо не прошёл проверку, архив не скачивается и показывается ошибка. Количество модов в текстах сайта не фиксируется — оно показывается только в сообщении после сборки архива.
 
 Чтобы добавить или обновить мод, положите `.jar` в `server-files/mods` репозитория `stone-awakening-updates` и запушьте в `main` — workflow **Publish manifest** пересчитает `manifest.json`, и сайт сразу начнёт отдавать новый набор модов без пересборки сайта.
 
