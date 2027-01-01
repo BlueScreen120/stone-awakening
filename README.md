@@ -1,6 +1,6 @@
 # Stone Awakening — сайт
 
-Статический сайт сборки Minecraft **Stone Awakening** (NeoForge 1.21.1), который раздаётся через GitHub Pages.
+Статический сайт проекта Minecraft-сервера **Stone Awakening** на основе мода **Create Aeronautics** (NeoForge 1.21.1), который раздаётся через GitHub Pages.
 
 В этом репозитории лежит **только сайт**: HTML, CSS, JavaScript и картинки. Исходников лаунчера, установщиков и релизов здесь нет — они находятся в отдельных репозиториях (см. таблицу ниже).
 
